@@ -48,6 +48,8 @@ import { DownloadError, downloadClassic } from '@/services/gutenberg';
 import { useTheme } from '@/theme/theme';
 import { fontFamily, space } from '@/theme/tokens';
 import { PlusOnly } from '@/components/PlusOnly';
+import { t } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const SIZES = [17, 20, 23] as const;
 
@@ -61,6 +63,7 @@ export default function ClassicScreenGate() {
 }
 
 function ClassicScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const classic = getClassic(id);
@@ -68,8 +71,8 @@ function ClassicScreen() {
 
   if (!classic) {
     return (
-      <Screen back title="Not found">
-        <EmptyState heading="This book is not in the library" body="It may have been removed in an update." />
+      <Screen back title={t('classics.notFound')}>
+        <EmptyState heading={t('classics.notInLibrary')} body={t('classics.removedInUpdate')} />
       </Screen>
     );
   }
@@ -79,6 +82,7 @@ function ClassicScreen() {
 }
 
 function DownloadCard({ classic }: { classic: Classic }) {
+  const { t } = useTranslation();
   const db = useDb();
   const [state, setStateName] = useState<'idle' | 'busy'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +94,7 @@ function DownloadCard({ classic }: { classic: Classic }) {
       const parsed = await downloadClassic(classic);
       await saveClassic(db, classic, parsed);
     } catch (e) {
-      setError(e instanceof DownloadError ? e.message : 'Something went wrong. Please try again.');
+      setError(e instanceof DownloadError ? e.message : t('barcode.wentWrong'));
       setStateName('idle');
     }
   }
@@ -99,22 +103,21 @@ function DownloadCard({ classic }: { classic: Classic }) {
     <Screen back title={classic.title} caption={byline(classic)}>
       <Text tone="mist">{classic.note}</Text>
       <Text variant="caption">
-        About {classic.hours} {classic.hours === 1 ? 'hour' : 'hours'} of reading. Free and public domain.
-        Downloaded once, then it works without internet.
+        {t('classics.downloadLine', { count: classic.hours })}
       </Text>
       {error ? <Text tone="aurora">{error}</Text> : null}
       {state === 'busy' ? (
         <View style={styles.busy} accessibilityLiveRegion="polite">
           <ActivityIndicator />
-          <Text tone="mist">Bringing the book home…</Text>
+          <Text tone="mist">{t('classics.bringing')}</Text>
         </View>
       ) : (
         <View style={styles.actions}>
-          <Button label="Download and read" onPress={download} />
+          <Button label={t('classics.download')} onPress={download} />
           {DEV_TOOLS ? (
             <Button
               kind="quiet"
-              label="Use a sample text"
+              label={t('classics.sample')}
               onPress={() => saveClassic(db, classic, parseGutenberg(sampleGutenbergFile(classic.title)))}
             />
           ) : null}
@@ -125,10 +128,11 @@ function DownloadCard({ classic }: { classic: Classic }) {
 }
 
 function byline(c: Classic) {
-  return c.translator ? `${c.author}, translated by ${c.translator}` : c.author;
+  return c.translator ? t('classics.translatedBy', { author: c.author, translator: c.translator }) : c.author;
 }
 
 function Reader({ classic, text }: { classic: Classic; text: ClassicText }) {
+  const { t } = useTranslation();
   const db = useDb();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -217,19 +221,19 @@ function Reader({ classic, text }: { classic: Classic; text: ClassicText }) {
   return (
     <View style={[styles.root, { backgroundColor: colors.night, paddingTop: insets.top }]}>
       <View style={styles.bar}>
-        <IconButton icon={CaretLeftIcon} label="Back" onPress={goBack} />
+        <IconButton icon={CaretLeftIcon} label={t('common.back')} onPress={goBack} />
         <View style={styles.barTitle}>
           <Text variant="caption" numberOfLines={1}>
             {classic.title}
           </Text>
           <Text variant="caption" numberOfLines={1}>
-            Chapter {index + 1} of {text.chapterCount}
+            {t('books.chapterOf', { chapter: index + 1, total: text.chapterCount })}
           </Text>
         </View>
-        <IconButton icon={TextAaIcon} label={`Text size, now ${size}`} tone="mist" onPress={cycleSize} />
+        <IconButton icon={TextAaIcon} label={t('classics.textSize', { size })} tone="mist" onPress={cycleSize} />
         <IconButton
           icon={ListBulletsIcon}
-          label="Contents"
+          label={t('classics.contents')}
           tone="mist"
           onPress={() => setContents((c) => !c)}
         />
@@ -244,12 +248,12 @@ function Reader({ classic, text }: { classic: Classic; text: ClassicText }) {
           onPick={goTo}
           onRemove={() =>
             Alert.alert(
-              'Remove the text from this phone?',
-              'The book stays on your shelf with its progress.',
+              t('classics.removeTitle'),
+              t('classics.removeBody'),
               [
-                { text: 'Keep it', style: 'cancel' },
+                { text: t('book.keepIt'), style: 'cancel' },
                 {
-                  text: 'Remove',
+                  text: t('book.removeConfirm'),
                   style: 'destructive',
                   onPress: async () => {
                     await removeClassicText(db, classic.id);
@@ -272,13 +276,13 @@ function Reader({ classic, text }: { classic: Classic; text: ClassicText }) {
               <Text variant="title" accessibilityRole="header">
                 {chapter.title}
               </Text>
-              {minutesLeft ? <Text variant="caption">About {minutesLeft} min</Text> : null}
+              {minutesLeft ? <Text variant="caption">{t('classics.minutesLeft', { count: minutesLeft })}</Text> : null}
               <View style={styles.paragraphs}>
                 {chapter.paragraphs.map((p, i) => (
                   <Pressable
                     key={i}
                     haptic={false}
-                    accessibilityHint="Long press to keep a quote"
+                    accessibilityHint={t('classics.longPress')}
                     onLongPress={() => quote(p)}
                     delayLongPress={450}>
                     <Text
@@ -296,10 +300,10 @@ function Reader({ classic, text }: { classic: Classic; text: ClassicText }) {
               <View style={styles.end}>
                 <Hairline />
                 <Text variant="caption">
-                  {last ? 'The last chapter.' : 'Press and hold a paragraph to keep a quote.'}
+                  {last ? t('classics.lastChapter') : t('classics.pressHold')}
                 </Text>
                 <View style={styles.start}>
-                  <Button label={last ? 'Finish the book' : 'Next chapter'} onPress={finishChapter} />
+                  <Button label={last ? t('classics.finishBook') : t('classics.nextChapter')} onPress={finishChapter} />
                 </View>
               </View>
             </>
@@ -325,6 +329,7 @@ function Contents({
   onPick: (i: number) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   const db = useDb();
   const { colors } = useTheme();
   const { data: titles } = useLiveQuery(() => listChapterTitles(db, classic.id), ['classics'], [classic.id]);
@@ -332,7 +337,7 @@ function Contents({
     <ScrollView contentContainerStyle={styles.page}>
       <Text variant="heading">{classic.title}</Text>
       <Text variant="caption">
-        {byline(classic)}. {text.chaptersRead} of {text.chapterCount} chapters read.
+        {t('classics.contentsLine', { byline: byline(classic), done: text.chaptersRead, count: text.chapterCount })}
       </Text>
       <View style={styles.contents}>
         {(titles ?? []).map((c) => (
@@ -351,7 +356,7 @@ function Contents({
         ))}
       </View>
       <Pressable accessibilityRole="button" haptic={false} onPress={onRemove} style={styles.remove}>
-        <Text tone="mist">Remove the text from this phone</Text>
+        <Text tone="mist">{t('classics.removeText')}</Text>
       </Pressable>
     </ScrollView>
   );

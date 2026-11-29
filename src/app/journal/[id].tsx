@@ -15,16 +15,18 @@ import { useLiveQuery } from '@/data/live';
 import { checkQuote } from '@/domain/quotes';
 import { entryDate, KIND_LABEL } from '@/features/journal/format';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 export default function EntryScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const { data: entry, loading } = useLiveQuery(() => getEntry(db, id), ['journal'], [id]);
 
   if (!entry) {
     return (
-      <Screen back title="Journal">
-        {!loading ? <EmptyState heading="This entry is gone" body="It may have been deleted." /> : null}
+      <Screen back title={t('tabs.journal')}>
+        {!loading ? <EmptyState heading={t('entry.goneHeading')} body={t('session.goneBody')} /> : null}
       </Screen>
     );
   }
@@ -32,6 +34,7 @@ export default function EntryScreen() {
 }
 
 function Editor({ entry }: { entry: JournalEntry }) {
+  const { t } = useTranslation();
   const db = useDb();
   const prompt = getPrompt(entry.promptId);
   const [body, setBody] = useState(entry.body);
@@ -53,7 +56,7 @@ function Editor({ entry }: { entry: JournalEntry }) {
       });
       goBack();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save.');
+      setError(e instanceof Error ? e.message : t('entry.couldNotSave'));
     }
   }
 
@@ -61,7 +64,7 @@ function Editor({ entry }: { entry: JournalEntry }) {
     <Screen
       back
       title={KIND_LABEL[entry.kind]}
-      caption={[entryDate(entry.createdAt), entry.bookTitle].filter(Boolean).join(', ')}>
+      caption={[entryDate(entry.createdAt), entry.bookTitle].filter(Boolean).join(t('common.listSeparator'))}>
       {prompt ? (
         <View style={styles.prompt}>
           <Text variant="prose" style={styles.promptText}>
@@ -72,28 +75,28 @@ function Editor({ entry }: { entry: JournalEntry }) {
       ) : null}
       {entry.kind === 'quote' ? (
         <>
-          <TextField label="Quote" value={quote} onChangeText={setQuote} multiline />
-          <TextField label="Page" value={page} onChangeText={setPage} keyboardType="number-pad" />
-          {entry.quoteSource === 'scanned' ? <Text variant="label">Scanned from the page.</Text> : null}
+          <TextField label={t('journal.kind_quote')} value={quote} onChangeText={setQuote} multiline />
+          <TextField label={t('newBook.page')} value={page} onChangeText={setPage} keyboardType="number-pad" />
+          {entry.quoteSource === 'scanned' ? <Text variant="label">{t('entry.scanned')}</Text> : null}
         </>
       ) : null}
       <TextField
-        label={entry.kind === 'quote' ? 'Why it stayed with you' : 'Your words'}
+        label={entry.kind === 'quote' ? t('entry.whyStayed') : t('entry.yourWords')}
         value={body}
         onChangeText={setBody}
         multiline
       />
       {error ? <Text tone="aurora">{error}</Text> : null}
       <View style={styles.actions}>
-        <Button label="Save" onPress={save} disabled={!dirty || !quoteOk} />
+        <Button label={t('common.save')} onPress={save} disabled={!dirty || !quoteOk} />
         <Pressable
           accessibilityRole="button"
           style={styles.delete}
           onPress={() =>
-            Alert.alert('Delete this entry?', 'This cannot be undone.', [
-              { text: 'Keep it', style: 'cancel' },
+            Alert.alert(t('entry.deleteTitle'), t('entry.deleteBody'), [
+              { text: t('book.keepIt'), style: 'cancel' },
               {
-                text: 'Delete',
+                text: t('common.delete'),
                 style: 'destructive',
                 onPress: async () => {
                   await deleteEntry(db, entry.id);
@@ -102,7 +105,7 @@ function Editor({ entry }: { entry: JournalEntry }) {
               },
             ])
           }>
-          <Text tone="mist">Delete</Text>
+          <Text tone="mist">{t('common.delete')}</Text>
         </Pressable>
       </View>
     </Screen>
