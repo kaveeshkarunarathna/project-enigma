@@ -68,5 +68,7 @@ npm test           # unit tests (from phase 2)
 - [Design system](docs/DESIGN-SYSTEM.md): colours, type, motion, rules
 - [Feature notes](docs/features/): one page per shipped phase
 - [Roadmap](docs/ROADMAP.md): what is built and what comes next
-- [Privacy policy draft](docs/PRIVACY.md): what stays on the phone and what does not
-- [Store listing draft](docs/STORE-LISTING.md): Play Store and App Store text
+- [Privacy policy](docs/PRIVACY.md): what stays on the phone and what does not
+- [Store listing](docs/STORE-LISTING.md): Play Store text, data safety and content rating answers, screenshots
+- [Launch checklist](docs/LAUNCH-CHECKLIST.md): Play Console, products, EAS build, closed test, test purchases
+- [Localization](docs/LOCALIZATION.md): the five languages and how to add one
