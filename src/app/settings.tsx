@@ -149,6 +149,7 @@ export default function SettingsScreen() {
         <Text tone="mist" style={styles.note}>
           {t('settings.aboutLine', { version: Constants.expoConfig?.version ?? '' })}
         </Text>
+        <Link label={t('settings.replayTour')} onPress={() => router.push('/welcome')} />
         <Link label={t('settings.privacyPolicy')} onPress={() => router.push('/privacy')} />
         {DEV_TOOLS ? <Link label="Dev tools" onPress={() => router.push('/dev')} /> : null}
       </Section>

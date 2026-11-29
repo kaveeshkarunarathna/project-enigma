@@ -40,6 +40,7 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 34 | The nightly questions and curated path notes in Spanish, Portuguese, French and German | Done (drafts need native review) |
 | 35 | Privacy in the app (Settings → Privacy policy), a finished policy, and a complete Play store listing | Done (needs a contact email) |
 | 36 | Ready for Google Play: eas.json build and submit profiles, version 1.0.0, minimal permissions, store graphics, a step-by-step launch checklist | Done (Play Console steps are Kaveesh's) |
+| 37 | A welcome tour for new readers: light a practice star, a gentle goal, a first path, the first book; then first steps on the Sky | Done |
 
 ## Later
 
