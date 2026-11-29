@@ -4,9 +4,10 @@
  * chart are Plus. Every style shows the same thing: stars, constellations, a
  * few numbers and, if the reader turns them on, titles. Never journal words.
  *
- * Words the reader sees live in `CARD_STYLE_COPY`, so they can be
- * translated in one place.
+ * Words the reader sees come from the locale files through
+ * `CARD_STYLE_COPY`.
  */
+import { t } from '@/i18n';
 
 export type CardStyleId = 'night' | 'foil' | 'chart';
 
@@ -105,11 +106,17 @@ export const FOIL_STOPS: [number, string][] = [
 
 export const CARD_STYLE_LIST: CardStyleId[] = ['night', 'foil', 'chart'];
 
-export const CARD_STYLE_COPY: Record<CardStyleId, { label: string }> = {
-  night: { label: 'Night' },
-  foil: { label: 'Gold foil' },
-  chart: { label: 'Star chart' },
-};
+/** Each style's name, in the reader's language (keys `looks.card_*`). */
+export const CARD_STYLE_COPY: Record<CardStyleId, { readonly label: string }> = Object.fromEntries(
+  CARD_STYLE_LIST.map((id) => [
+    id,
+    {
+      get label() {
+        return t(`looks.card_${id}`);
+      },
+    },
+  ]),
+) as Record<CardStyleId, { readonly label: string }>;
 
 export function isCardStyle(x: unknown): x is CardStyleId {
   return typeof x === 'string' && x in CARD_STYLES;

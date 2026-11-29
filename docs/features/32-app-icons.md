@@ -1,12 +1,12 @@
-# Phase 31: Alternate app icons (Plus)
+# Phase 32: Alternate app icons (Plus)
 
 **Status:** shipped in code. Needs a new development or store build (it
 adds a native module), and does not work in Expo Go or on the web.
 
 Plus readers can choose how Stellibria looks on their home screen. The usual
 icon is free; four more come with Plus: the same mark on the night of each
-colourway ([phase 29](29-sky-colours.md)), and a gold one to match the
-gold-foil card ([phase 30](30-card-styles.md)).
+colourway ([phase 30](30-sky-colours.md)), and a gold one to match the
+gold-foil card ([phase 31](31-card-styles.md)).
 
 ![The default icon, then Aurora, Rose dusk, Deep ocean and Gold](img/31-icons.png)
 ![Settings → App icon, without and with Plus](img/31-app-icons.png)
@@ -37,7 +37,7 @@ gold-foil card ([phase 30](30-card-styles.md)).
   with the same code as the main icon: each night's background and the
   orbit in its colour. It also draws the small previews used in Settings.
 - **`src/domain/appIcons.ts`**: the icons, which are Plus, the words in
-  `APP_ICON_COPY` (one place to translate), and reading the native name.
+  `APP_ICON_COPY` (translated in `src/i18n/locales/`), and reading the native name.
 - **`src/features/appIcon/appIcon.ts`**: loads the native module only when
   the build has it (like the store in phase 28), and changes the icon.
 - Tests: `src/__tests__/appIcons.test.ts`, including that every icon in

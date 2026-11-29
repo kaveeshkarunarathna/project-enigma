@@ -5,12 +5,13 @@ import { listBooks } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { useLiveQuery } from '@/data/live';
 import { space } from '@/theme/tokens';
+import { t } from '@/i18n';
 
 /** A row of books to link an entry to. Reading books come first. */
 export function BookPicker({
   value,
   onChange,
-  noneLabel = 'No book',
+  noneLabel,
 }: {
   value: string | null;
   onChange: (id: string | null) => void;
@@ -26,7 +27,7 @@ export function BookPicker({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
       accessibilityRole="radiogroup">
-      <Chip label={noneLabel} selected={value === null} onPress={() => onChange(null)} />
+      <Chip label={noneLabel ?? t('journal.noBook')} selected={value === null} onPress={() => onChange(null)} />
       {books.map((b) => (
         <Chip key={b.id} label={b.title} selected={value === b.id} onPress={() => onChange(b.id)} />
       ))}

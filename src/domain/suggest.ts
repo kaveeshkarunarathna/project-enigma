@@ -12,6 +12,7 @@
  * What it never uses: book text. The catalogue holds only our own short
  * descriptions, and nothing is generated.
  */
+import { t } from '@/i18n';
 import { THEME_PHRASE, THEME_WORDS, THEMES, type CatalogueBook, type Theme } from '@/content/catalogue';
 
 import { searchTerms } from './meaning';
@@ -44,12 +45,17 @@ export type MeaningMatches = Map<string, { similarity: number; entryAt: string }
 
 const READ_WEIGHT: Record<string, number> = { finished: 1, reading: 0.7, paused: 0.3 };
 
-const GENRE_WORD: Record<string, string> = {
-  philosophy: 'philosophy',
-  classics: 'classics',
-  fantasy: 'fantasy',
-  scifi: 'science fiction',
-};
+/** A genre as a word in a sentence, in the reader's language. */
+function genreWord(genre: string): string {
+  return ['philosophy', 'classics', 'fantasy', 'scifi'].includes(genre)
+    ? t(`genres.${genre as 'scifi'}`)
+    : genre;
+}
+
+/** A theme at the end of a sentence ("a book about …"), in the reader's language. */
+function themePhrase(theme: Theme): string {
+  return t(`themes.${theme}`);
+}
 
 export function bookKey(title: string): string {
   return normalizeTitle(title);
@@ -222,19 +228,21 @@ export function suggestBooks(input: {
 export function reasonLine(r: Reason, date: (iso: string) => string): string {
   switch (r.kind) {
     case 'author':
-      return `Also by ${r.author}, whose ${r.title} you ${r.status === 'finished' ? 'finished' : 'are reading'}.`;
+      return r.status === 'finished'
+        ? t('suggest.authorFinished', { author: r.author, title: r.title })
+        : t('suggest.authorReading', { author: r.author, title: r.title });
     case 'path':
-      return `Next on ${r.pathTitle}, after ${r.after}.`;
+      return t('suggest.path', { path: r.pathTitle, after: r.after });
     case 'meaning':
-      return `Close to something you wrote on ${date(r.entryAt)}.`;
+      return t('suggest.meaning', { date: date(r.entryAt) });
     case 'journal-theme':
-      return `You have been writing about ${THEME_PHRASE[r.theme]}.`;
+      return t('suggest.journalTheme', { theme: themePhrase(r.theme) });
     case 'book-theme':
-      return `Like ${r.title}, a book about ${THEME_PHRASE[r.theme]}.`;
+      return t('suggest.bookTheme', { title: r.title, theme: themePhrase(r.theme) });
     case 'genre':
-      return `More ${GENRE_WORD[r.genre] ?? r.genre}, a kind of book you come back to.`;
+      return t('suggest.genre', { genre: genreWord(r.genre) });
     case 'start':
-      return `A gentle first step into ${GENRE_WORD[r.genre] ?? r.genre}.`;
+      return t('suggest.start', { genre: genreWord(r.genre) });
   }
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -53,6 +54,7 @@ export function Screen({
   moon = 'header',
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const padding = {
     paddingTop: insets.top + space.xl,
     paddingBottom: (tabBar ? TAB_BAR_SPACE : space.xl) + insets.bottom,
@@ -62,7 +64,7 @@ export function Screen({
     <Rise style={styles.headerBlock}>
       {back ? (
         <View style={styles.back}>
-          <IconButton icon={CaretLeftIcon} label="Back" onPress={goBack} />
+          <IconButton icon={CaretLeftIcon} label={t('common.back')} onPress={goBack} />
         </View>
       ) : null}
       <View style={styles.header}>

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { addDays } from './time';
 
 /**
@@ -67,10 +68,14 @@ export function weeksToFinish(pagesLeft: number, pagesPerWeek: number): number |
 }
 
 /** "about 3 weeks to go", or null. Gentle wording, never a deadline. */
-export function finishLine(pagesLeft: number | null, pagesPerWeek: number): string | null {
+export function finishLine(
+  pagesLeft: number | null,
+  pagesPerWeek: number,
+  { short = false }: { short?: boolean } = {},
+): string | null {
   if (pagesLeft == null) return null;
   const weeks = weeksToFinish(pagesLeft, pagesPerWeek);
   if (weeks == null) return null;
-  if (weeks === 0) return 'The last page is close';
-  return weeks === 1 ? 'About a week to go at your pace' : `About ${weeks} weeks to go at your pace`;
+  if (weeks === 0) return short ? t('pace.lastPageCloseShort') : t('pace.lastPageClose');
+  return short ? t('pace.weeksToGoShort', { count: weeks }) : t('pace.weeksToGo', { count: weeks });
 }

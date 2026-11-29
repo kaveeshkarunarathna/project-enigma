@@ -8,6 +8,8 @@
  * followed stay, they just cannot add more past the limit.
  */
 
+import { t } from '@/i18n';
+
 export type PlusFeature =
   | 'books'
   | 'paths'
@@ -28,49 +30,33 @@ export const FREE_LIMITS = {
   followedPaths: 1,
 } as const;
 
-/** What the paywall says for each feature: a heading and one line. */
-export const PLUS_FEATURES: Record<PlusFeature, { title: string; line: string }> = {
-  books: {
-    title: 'More books on your shelf',
-    line: `The free shelf holds ${FREE_LIMITS.openBooks} books you have not finished yet. Finish one to make room, or have as many as you like with Plus.`,
-  },
-  paths: {
-    title: 'Every reading path',
-    line: `Free readers follow ${FREE_LIMITS.followedPaths} path at a time. Plus opens every curated path at once.`,
-  },
-  customPaths: {
-    title: 'Your own paths',
-    line: 'Draw your own constellations: a path of the books you choose, in your order.',
-  },
-  scanner: {
-    title: 'Quote from the page',
-    line: 'Scan a page and keep a few lines in your journal, read on your phone and never uploaded.',
-  },
-  meaning: {
-    title: 'Search by meaning',
-    line: 'Find a journal entry by what you meant, even in other words. Runs on your phone, offline.',
-  },
-  suggestions: {
-    title: 'Next stars',
-    line: 'Book suggestions from what you read and write, each with its reason.',
-  },
-  classics: {
-    title: 'The free classics library',
-    line: 'Read public-domain classics right in the app, kept on your phone.',
-  },
-  skyColours: {
-    title: 'Colours of the night',
-    line: 'Paint your sky in Aurora, Rose dusk or Deep ocean. Indigo, Night and Dawn stay free.',
-  },
-  cardStyles: {
-    title: 'More ways to share your sky',
-    line: 'Share your sky as gold foil or as a printed star chart. The Night card stays free.',
-  },
-  appIcons: {
-    title: 'An icon of your own',
-    line: 'Put Stellibria on your home screen in Aurora, Rose dusk, Deep ocean or Gold.',
-  },
-};
+const PLUS_FEATURE_IDS: PlusFeature[] = [
+  'books',
+  'paths',
+  'customPaths',
+  'scanner',
+  'meaning',
+  'suggestions',
+  'classics',
+  'skyColours',
+  'cardStyles',
+  'appIcons',
+];
+
+/** What the paywall says for each feature: a heading and one line, in the reader's language. */
+export const PLUS_FEATURES: Record<PlusFeature, { readonly title: string; readonly line: string }> = Object.fromEntries(
+  PLUS_FEATURE_IDS.map((f) => [
+    f,
+    {
+      get title() {
+        return t(`plusFeatures.${f}Title`);
+      },
+      get line() {
+        return t(`plusFeatures.${f}Line`, { count: f === 'books' ? FREE_LIMITS.openBooks : FREE_LIMITS.followedPaths });
+      },
+    },
+  ]),
+) as Record<PlusFeature, { readonly title: string; readonly line: string }>;
 
 /** The order Plus is listed on its page. */
 export const PLUS_LIST: PlusFeature[] = [

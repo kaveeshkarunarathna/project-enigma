@@ -11,6 +11,8 @@ import { useLiveQuery } from '@/data/live';
 import { describeSummary, parseBackup, summarizeBackup, type Backup } from '@/domain/backup';
 import { pickBackupText } from '@/features/backup/files';
 import { space } from '@/theme/tokens';
+import { formatNightDate } from '@/i18n/format';
+import { useTranslation } from 'react-i18next';
 
 type State =
   | { name: 'start' }
@@ -26,6 +28,7 @@ type State =
  * what this phone holds before replacing anything.
  */
 export default function RestoreScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const [state, setState] = useState<State>({ name: 'start' });
   const { data: here } = useLiveQuery(
@@ -43,7 +46,7 @@ export default function RestoreScreen() {
         parsed.ok ? { name: 'chosen', backup: parsed.backup } : { name: 'error', message: parsed.reason },
       );
     } catch {
-      setState({ name: 'error', message: 'That file could not be read. Try choosing it again.' });
+      setState({ name: 'error', message: t('restore.couldNotRead') });
     }
   }
 
@@ -53,7 +56,7 @@ export default function RestoreScreen() {
       await restoreBackup(db, backup);
       setState({ name: 'done', what: describeSummary(summarizeBackup(backup)) });
     } catch {
-      setState({ name: 'error', message: 'Restoring failed, so nothing on this phone was changed.' });
+      setState({ name: 'error', message: t('restore.failed') });
     }
   }
 
@@ -61,15 +64,15 @@ export default function RestoreScreen() {
   const phoneEmpty = !!here && !here.books && !here.sessions && !here.entries;
 
   return (
-    <Screen back title="Restore a backup" caption="Bring your sky to this phone from a backup file you kept.">
+    <Screen back title={t('restore.title')} caption={t('restore.caption')}>
       {state.name === 'start' || state.name === 'reading' || state.name === 'error' ? (
         <View style={styles.block}>
           {state.name === 'error' ? <Text tone="aurora">{state.message}</Text> : null}
           <Text tone="mist">
-            Choose a file named like stellibria-2026-11-20.json, from Files, Drive or wherever you kept it.
+            {t('restore.chooseLine')}
           </Text>
           <View style={styles.actions}>
-            <Button label="Choose the backup file" onPress={choose} disabled={state.name === 'reading'} />
+            <Button label={t('restore.choose')} onPress={choose} disabled={state.name === 'reading'} />
           </View>
         </View>
       ) : null}
@@ -78,42 +81,42 @@ export default function RestoreScreen() {
         <View style={styles.block}>
           <View style={styles.compare}>
             <Text variant="caption">
-              In the backup
-              {state.backup.exportedAt ? `, from ${new Date(state.backup.exportedAt).toDateString()}` : ''}
+              {state.backup.exportedAt
+                ? t('restore.inBackupFrom', { date: formatNightDate(new Date(state.backup.exportedAt), true) })
+                : t('restore.inBackup')}
             </Text>
             <Text variant="heading">{describeSummary(summarizeBackup(state.backup))}</Text>
           </View>
           {!phoneEmpty ? (
             <View style={styles.compare}>
-              <Text variant="label">On this phone now</Text>
+              <Text variant="label">{t('restore.onPhone')}</Text>
               <Text>{hereText}</Text>
               <Text tone="mist">
-                Restoring replaces everything on this phone with the backup. What is here now and not in the
-                backup will be gone.
+                {t('restore.replaceWarning')}
               </Text>
             </View>
           ) : null}
           <View style={styles.actions}>
             <Button
-              label={phoneEmpty ? 'Restore it' : 'Replace with the backup'}
+              label={phoneEmpty ? t('restore.restoreIt') : t('restore.replace')}
               onPress={() => restore(state.backup)}
             />
-            <Button kind="quiet" label="Not now" onPress={() => setState({ name: 'start' })} />
+            <Button kind="quiet" label={t('restore.notNow')} onPress={() => setState({ name: 'start' })} />
           </View>
         </View>
       ) : null}
 
-      {state.name === 'restoring' ? <Text tone="mist">Restoring your sky…</Text> : null}
+      {state.name === 'restoring' ? <Text tone="mist">{t('restore.restoring')}</Text> : null}
 
       {state.name === 'done' ? (
         <View style={styles.block}>
-          <Text variant="heading">Your sky is back.</Text>
-          <Text tone="mist">{state.what}, restored.</Text>
+          <Text variant="heading">{t('restore.back')}</Text>
+          <Text tone="mist">{t('restore.restored', { what: state.what })}</Text>
           <Text variant="caption">
-            Downloaded classics are not kept in backups. Download them again from the shelf to read them here.
+            {t('restore.classicsNote')}
           </Text>
           <View style={styles.actions}>
-            <Button label="Go to your sky" onPress={() => router.dismissTo('/')} />
+            <Button label={t('restore.goToSky')} onPress={() => router.dismissTo('/')} />
           </View>
         </View>
       ) : null}

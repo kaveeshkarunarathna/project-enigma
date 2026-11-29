@@ -5,6 +5,7 @@ import { Pressable } from './Pressable';
 import { SupporterStar } from './SupporterStar';
 import { Text } from './Text';
 import { useSvgId } from './art/svgId';
+import { t } from '@/i18n';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 
@@ -37,7 +38,7 @@ export function Swatch({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={locked ? `${label}, with Plus` : label}
+      accessibilityLabel={locked ? t('settings.withPlus', { label }) : label}
       onPress={onPress}
       style={styles.choice}>
       <View style={[styles.ring, { borderColor: selected ? colors.starlight : 'transparent' }]}>
@@ -62,7 +63,7 @@ export function Swatch({
           ) : null}
         </View>
       </View>
-      <Text variant="caption" tone={selected ? 'starlight' : 'mist'} numberOfLines={1}>
+      <Text variant="caption" tone={selected ? 'starlight' : 'mist'} numberOfLines={2} style={styles.label}>
         {label}
       </Text>
     </Pressable>
@@ -82,5 +83,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   image: { width: TILE, height: TILE },
+  label: { textAlign: 'center' },
   star: { position: 'absolute', right: 2, bottom: 2 },
 });

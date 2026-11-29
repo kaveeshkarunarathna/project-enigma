@@ -92,7 +92,7 @@ mark(48, 1.15, bg=NIGHT, glow=False, stars=False).save(f'{out}/favicon.png')
 mark(96, 1.1, mono=(255, 255, 255)).save(f'{out}/notification-icon.png')
 
 # Alternate app icons for Stellibria Plus (expo-alternate-app-icons, see
-# docs/features/31-app-icons.md): the same mark on the night of each colourway,
+# docs/features/32-app-icons.md): the same mark on the night of each colourway,
 # with the orbit in that night's light. Names match ALT_ICONS in src/domain/appIcons.ts.
 ALT_ICONS = {
     'Aurora': ((9, 30, 34), (150, 226, 196)),

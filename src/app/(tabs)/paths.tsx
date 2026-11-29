@@ -20,8 +20,10 @@ import { SuggestionRow } from '@/features/suggest/SuggestionRow';
 import { useSuggestions } from '@/features/suggest/useSuggestions';
 import { space } from '@/theme/tokens';
 import { usePlus } from '@/features/purchases/supporter';
+import { useTranslation } from 'react-i18next';
 
 export default function PathsScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { data: paths } = useLiveQuery(async () => {
     const list = await listPaths(db);
@@ -44,13 +46,13 @@ export default function PathsScreen() {
   const genres = GENRES.filter((g) => present.has(g));
 
   return (
-    <Screen title="Paths">
+    <Screen title={t('tabs.paths')}>
       {plus && suggestions?.length ? (
         <Section
-          title="Next stars for you"
+          title={t('paths.nextStars')}
           accessory={
             <Pressable accessibilityRole="button" haptic={false} onPress={() => router.push('/suggestions')}>
-              <Text variant="caption">More</Text>
+              <Text variant="caption">{t('paths.more')}</Text>
             </Pressable>
           }>
           {suggestions.map((s, i) => (
@@ -63,7 +65,7 @@ export default function PathsScreen() {
       ) : null}
 
       {yours.length ? (
-        <Section title="Your paths">
+        <Section title={t('paths.yourPaths')}>
           {yours.map((p, i) => (
             <View key={p.id}>
               {i > 0 ? <Hairline /> : null}
@@ -73,12 +75,12 @@ export default function PathsScreen() {
         </Section>
       ) : (
         <Text tone="mist">
-          Follow a curated path below, or build your own from the books you want to read.
+          {t('paths.intro')}
         </Text>
       )}
 
       {genres.map((g) => (
-        <Section key={g} title={GENRE_LABEL[g] ?? 'More paths'}>
+        <Section key={g} title={GENRE_LABEL[g] ?? t('paths.morePaths')}>
           {curated
             .filter((p) => (p.genre ?? 'any') === g)
             .map((p, i) => (
@@ -91,10 +93,10 @@ export default function PathsScreen() {
       ))}
 
       <View style={styles.build}>
-        <Text variant="heading">Build your own path</Text>
-        <Text tone="mist">Choose a few books that belong together and give them a name.</Text>
+        <Text variant="heading">{t('paths.buildTitle')}</Text>
+        <Text tone="mist">{t('paths.buildLine')}</Text>
         <View style={styles.buildAction}>
-          <Button kind="quiet" label="Start a path" onPress={() => router.push('/paths/new')} />
+          <Button kind="quiet" label={t('paths.startPath')} onPress={() => router.push('/paths/new')} />
         </View>
       </View>
     </Screen>
@@ -108,22 +110,23 @@ function PathCard({
   path: ReadingPathWithBooks;
   shelf: Parameters<typeof pathProgress>[1];
 }) {
+  const { t } = useTranslation();
   const [width, setWidth] = useState(0);
   const progress = pathProgress(path.books, shelf);
   const started = progress.states.some((s) => s !== 'none');
   const caption = !path.books.length
-    ? 'No books yet'
+    ? t('paths.noBooks')
     : progress.complete
-      ? `All ${progress.total} stars lit`
+      ? t('sky.allLit', { count: progress.total })
       : started
-        ? `${progress.finished} of ${progress.total} stars lit`
-        : `${progress.total} books`;
+        ? t('paths.someLit', { done: progress.finished, count: progress.total })
+        : t('backup.books', { count: progress.total });
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${path.title}. ${caption}.`}
-      accessibilityHint="Opens the path"
+      accessibilityHint={t('sky.opensPath')}
       haptic={false}
       onPress={() => router.push({ pathname: '/paths/[id]', params: { id: path.id } })}
       style={styles.card}>
@@ -143,7 +146,7 @@ function PathCard({
       <Text variant="heading">{path.title}</Text>
       {path.subtitle ? <Text tone="mist">{path.subtitle}</Text> : null}
       <Text variant="caption">
-        {path.source === 'user' ? `Your path, ${caption.toLowerCase()}` : caption}
+        {path.source === 'user' ? t('paths.yourPathCaption', { caption }) : caption}
       </Text>
     </Pressable>
   );

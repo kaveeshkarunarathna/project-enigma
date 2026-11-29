@@ -15,6 +15,8 @@ export type Settings = {
   reminderTime: string | null;
   soundOn: boolean;
   onboarded: boolean;
+  /** 'system' follows the phone's language; otherwise a language code such as 'si'. */
+  language: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -25,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderTime: null,
   soundOn: false,
   onboarded: false,
+  language: 'system',
 };
 
 export async function getSettings(db: Db): Promise<Settings> {

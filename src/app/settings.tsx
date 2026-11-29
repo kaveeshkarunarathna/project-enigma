@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
@@ -18,9 +19,9 @@ import { useLiveQuery } from '@/data/live';
 import { DEFAULT_SETTINGS, getSettings, setSetting, type Settings } from '@/data/settings';
 import { daysSinceBackup } from '@/domain/backup';
 import { MEANING_DOWNLOAD_MB } from '@/domain/meaning';
-import { APP_ICON_COPY, APP_ICON_LIST, canUseAppIcon, type AppIconId } from '@/domain/appIcons';
+import { APP_ICON_LIST, canUseAppIcon, type AppIconId } from '@/domain/appIcons';
 import { formatTime, REMINDER_TIMES } from '@/domain/reminders';
-import { shownSkyColour, SKY_COLOUR_COPY, SKY_COLOUR_LIST, SKY_COLOURS, type SkyColourId } from '@/domain/skyColours';
+import { shownSkyColour, SKY_COLOUR_LIST, SKY_COLOURS, type SkyColourId } from '@/domain/skyColours';
 import { APP_ICON_PREVIEWS, appIconsSupported, currentAppIcon, setAppIcon } from '@/features/appIcon/appIcon';
 import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
@@ -28,15 +29,14 @@ import { journalAsText } from '@/features/journal/exportText';
 import { cancelMeaningDownload, turnOffMeaning, turnOnMeaning, useMeaning } from '@/features/meaning/meaning';
 import { usePlus, usePlusGate, useSupporter } from '@/features/purchases/supporter';
 import { remindersAllowed, syncReminders } from '@/features/reminders/reminders';
+import { LANGUAGES } from '@/i18n';
+import { useLanguage } from '@/i18n/LocaleProvider';
 import { space } from '@/theme/tokens';
 
-const SCHEMES: { label: string; value: Settings['scheme'] }[] = [
-  { label: 'Night', value: 'night' },
-  { label: 'Dawn', value: 'dawn' },
-  { label: 'Match my phone', value: 'system' },
-];
+const SCHEMES: Settings['scheme'][] = ['night', 'dawn', 'system'];
 
 export default function SettingsScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { data } = useLiveQuery(() => getSettings(db), ['settings']);
   const settings = data ?? DEFAULT_SETTINGS;
@@ -49,9 +49,7 @@ export default function SettingsScreen() {
     setReminderNote(null);
     if (time && !(await remindersAllowed(true))) {
       setReminderNote(
-        Platform.OS === 'web'
-          ? 'Reminders work in the phone app.'
-          : 'Notifications are off for Stellibria. You can allow them in your phone’s Settings.',
+        Platform.OS === 'web' ? t('settings.remindersWeb') : t('settings.notificationsOff'),
       );
       return;
     }
@@ -64,32 +62,37 @@ export default function SettingsScreen() {
     try {
       if (await shareBackup(await makeBackup(db))) {
         await markBackedUp(db);
-        whisper('A copy of your sky is saved');
+        whisper(t('settings.backupSaved'));
       }
     } catch {
-      setBackupNote('The backup could not be made. Please try again.');
+      setBackupNote(t('settings.backupFailed'));
     }
   }
 
   async function exportJournal() {
     const entries = await listEntries(db, { limit: 100000 });
-    await Share.share({ title: 'Stellibria journal', message: journalAsText(entries) });
+    await Share.share({ title: t('settings.journalShareTitle'), message: journalAsText(entries) });
   }
 
   return (
-    <Screen back title="Settings" caption="Everything here stays on this phone.">
+    <Screen back title={t('settings.title')} caption={t('settings.caption')}>
       <PlusSection />
 
-      <Section title="Reading goal">
+      <LanguageSection preference={settings.language} />
+
+      <Section title={t('settings.goalTitle')}>
         <Text tone="mist" style={styles.note}>
-          {`${settings.goalMinutes} minutes a night, ${settings.weeklyTarget} full moons for a good week.`}
+          {t('settings.goalLine', {
+            minutes: t('settings.minutesANight', { count: settings.goalMinutes }),
+            moons: t('settings.moonsAWeek', { count: settings.weeklyTarget }),
+          })}
         </Text>
-        <Link label="Change it in the Moon Log" onPress={() => router.push('/moonlog')} />
+        <Link label={t('settings.goalChange')} onPress={() => router.push('/moonlog')} />
       </Section>
 
-      <Section title="Evening reminder">
+      <Section title={t('settings.reminderTitle')}>
         <ChipRow>
-          <Chip label="Off" selected={!settings.reminderTime} onPress={() => chooseReminder(null)} />
+          <Chip label={t('settings.off')} selected={!settings.reminderTime} onPress={() => chooseReminder(null)} />
           {REMINDER_TIMES.map((t) => (
             <Chip
               key={t}
@@ -100,19 +103,18 @@ export default function SettingsScreen() {
           ))}
         </ChipRow>
         <Text variant="caption" style={styles.note}>
-          {reminderNote ??
-            'One quiet note in the evening, never on a night you have already read. No streaks, no guilt.'}
+          {reminderNote ?? t('settings.reminderLine')}
         </Text>
       </Section>
 
-      <Section title="Sky">
+      <Section title={t('settings.skyTitle')}>
         <ChipRow>
           {SCHEMES.map((s) => (
             <Chip
-              key={s.value}
-              label={s.label}
-              selected={settings.scheme === s.value}
-              onPress={() => setSetting(db, 'scheme', s.value)}
+              key={s}
+              label={t(`settings.scheme_${s}`)}
+              selected={settings.scheme === s}
+              onPress={() => setSetting(db, 'scheme', s)}
             />
           ))}
         </ChipRow>
@@ -124,30 +126,28 @@ export default function SettingsScreen() {
 
       <MeaningSection />
 
-      <Section title="Keep your sky safe">
+      <Section title={t('settings.safeTitle')}>
         <Text tone="mist" style={styles.note}>
-          Your books, reading nights, paths and journal are stored only on this phone. Nothing is uploaded,
-          and there is no account. A backup is one file with all of it, for you to keep in Files, Drive or
-          anywhere you like. Restore it on a new phone and your sky comes back.
+          {t('settings.safeLine')}
         </Text>
         <Text variant="caption" style={styles.note}>
           {backupNote ??
             (days === null
-              ? 'No backup yet.'
+              ? t('settings.noBackup')
               : days === 0
-                ? 'Last backup today.'
-                : `Last backup ${days === 1 ? 'yesterday' : `${days} days ago`}.`)}
+                ? t('settings.backupToday')
+                : days === 1
+                  ? t('settings.backupYesterday')
+                  : t('settings.backupDaysAgo', { count: days }))}
         </Text>
-        <Link label="Save a backup" onPress={saveBackup} tone="aurora" />
-        <Link label="Restore from a backup" onPress={() => router.push('/restore')} />
-        <Link label="Export your journal as text" onPress={exportJournal} />
+        <Link label={t('settings.saveBackup')} onPress={saveBackup} tone="aurora" />
+        <Link label={t('settings.restoreBackup')} onPress={() => router.push('/restore')} />
+        <Link label={t('settings.exportJournal')} onPress={exportJournal} />
       </Section>
 
-      <Section title="About">
+      <Section title={t('settings.aboutTitle')}>
         <Text tone="mist" style={styles.note}>
-          Stellibria {Constants.expoConfig?.version ?? ''}. Book facts and covers come from the Open Library
-          catalog. Questions and path notes are written by Kaveesh. Pages you scan are read on your phone, and
-          the photo is deleted straight away.
+          {t('settings.aboutLine', { version: Constants.expoConfig?.version ?? '' })}
         </Text>
         {DEV_TOOLS ? <Link label="Dev tools" onPress={() => router.push('/dev')} /> : null}
       </Section>
@@ -155,34 +155,71 @@ export default function SettingsScreen() {
   );
 }
 
+/**
+ * The language picker: follow the phone, or choose one. Each language is
+ * shown in its own script, so a reader can find theirs whatever is on screen.
+ */
+function LanguageSection({ preference }: { preference: string }) {
+  const { t } = useTranslation();
+  const db = useDb();
+  const current = useLanguage();
+  const system = !preference || preference === 'system' || !LANGUAGES.some((l) => l.code === preference);
+  return (
+    <Section title={t('settings.languageTitle')}>
+      <ChipRow>
+        <Chip
+          label={t('settings.languageSystem')}
+          selected={system}
+          onPress={() => setSetting(db, 'language', 'system')}
+        />
+        {LANGUAGES.map((l) => (
+          <Chip
+            key={l.code}
+            label={l.nativeName}
+            selected={!system && preference === l.code}
+            onPress={() => setSetting(db, 'language', l.code)}
+          />
+        ))}
+      </ChipRow>
+      <Text variant="caption" style={styles.note}>
+        {system ? t('settings.languageSystemNote', { language: current.nativeName }) : t('settings.languageNote')}
+      </Text>
+    </Section>
+  );
+}
+
 function PlusSection() {
+  const { t } = useTranslation();
   const { supporter, active } = useSupporter();
   return (
-    <Section title="Stellibria Plus" accessory={active ? <SupporterStar size={20} /> : undefined}>
+    <Section title={t('settings.plusTitle')} accessory={active ? <SupporterStar size={20} /> : undefined}>
       <Text tone="mist" style={styles.note}>
         {active
-          ? `You have Plus${supporter.via === 'lifetime' ? ' for good' : ''}. Thank you for keeping Stellibria going.`
-          : 'Every book, every path, your own paths, quotes from the page, search by meaning and more. Try it free for a week.'}
+          ? supporter.via === 'lifetime'
+            ? t('settings.plusHasForGood')
+            : t('settings.plusHas')
+          : t('settings.plusPitch')}
       </Text>
-      <Link label={active ? 'Your Plus' : 'See Plus'} onPress={() => router.push('/plus')} tone="aurora" />
+      <Link label={active ? t('settings.plusYours') : t('settings.plusSee')} onPress={() => router.push('/plus')} tone="aurora" />
     </Section>
   );
 }
 
 function SkyColourSection({ chosen }: { chosen: SkyColourId }) {
+  const { t } = useTranslation();
   const db = useDb();
   const { plus } = usePlus();
   const gate = usePlusGate();
   const shown = shownSkyColour(chosen, plus);
   return (
-    <Section title="Colour of the night">
+    <Section title={t('settings.skyColourTitle')}>
       <View style={styles.swatches} accessibilityRole="radiogroup">
         {SKY_COLOUR_LIST.map((id) => {
           const colour = SKY_COLOURS[id];
           return (
             <Swatch
               key={id}
-              label={SKY_COLOUR_COPY[id].label}
+              label={t(`looks.sky_${id}`)}
               colors={colour.swatch}
               selected={shown === id}
               locked={colour.plus && !plus}
@@ -192,15 +229,14 @@ function SkyColourSection({ chosen }: { chosen: SkyColourId }) {
         })}
       </View>
       <Text variant="caption" style={styles.note}>
-        {plus
-          ? 'The Sky’s deep space, and every screen at night.'
-          : 'The Sky’s deep space, and every screen at night. Indigo is free; the others come with Plus.'}
+        {plus ? t('settings.skyColourNote') : t('settings.skyColourNoteFree')}
       </Text>
     </Section>
   );
 }
 
 function AppIconSection() {
+  const { t } = useTranslation();
   const { plus } = usePlus();
   const gate = usePlusGate();
   const supported = appIconsSupported();
@@ -210,24 +246,24 @@ function AppIconSection() {
   async function choose(id: AppIconId) {
     if (!canUseAppIcon(id, plus) && !gate('appIcons')) return;
     if (!supported) {
-      setNote('The icon changes in the full Stellibria app, not here.');
+      setNote(t('settings.appIconUnsupported'));
       return;
     }
     try {
       setCurrent(await setAppIcon(id));
       setNote(null);
     } catch {
-      setNote('The icon could not be changed. Please try again.');
+      setNote(t('settings.appIconFailed'));
     }
   }
 
   return (
-    <Section title="App icon">
+    <Section title={t('settings.appIconTitle')}>
       <View style={styles.swatches} accessibilityRole="radiogroup">
         {APP_ICON_LIST.map((id) => (
           <Swatch
             key={id}
-            label={APP_ICON_COPY[id].label}
+            label={t(`looks.icon_${id}`)}
             image={APP_ICON_PREVIEWS[id]}
             selected={current === id}
             locked={!canUseAppIcon(id, plus)}
@@ -237,53 +273,52 @@ function AppIconSection() {
       </View>
       <Text variant="caption" style={styles.note}>
         {note ??
-          (plus
-            ? 'How Stellibria looks on your home screen. Your phone may show a short note when it changes.'
-            : 'How Stellibria looks on your home screen. The other icons come with Plus.')}
+          (plus ? t('settings.appIconNote') : t('settings.appIconNoteFree'))}
       </Text>
     </Section>
   );
 }
 
 function MeaningSection() {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const db = useDb();
   const gate = usePlusGate();
   const status = useMeaning();
   if (status.phase === 'unsupported') {
     return (
-      <Section title="Search by meaning">
+      <Section title={t('settings.meaningTitle')}>
         <Text tone="mist" style={styles.note}>
-          {Platform.OS === 'web'
-            ? 'Search by meaning works in the phone app. Here the journal is searched by its words.'
-            : 'Search by meaning needs the full Stellibria app, not Expo Go. Here the journal is searched by its words.'}
+          {Platform.OS === 'web' ? t('settings.meaningWeb') : t('settings.meaningExpoGo')}
         </Text>
       </Section>
     );
   }
   const on = status.phase === 'ready' || status.phase === 'indexing';
   return (
-    <Section title="Search by meaning">
+    <Section title={t('settings.meaningTitle')}>
       <Text tone="mist" style={styles.note}>
-        {`Find an entry by what you meant, even when you used other words: “feeling small” finds the night you wrote about the stars. A small language model (about ${MEANING_DOWNLOAD_MB} MB) is downloaded once. After that it works offline, and it reads only your own words on this phone, never the passages you quote. Nothing is sent anywhere.`}
+        {t('settings.meaningLine', { mb: MEANING_DOWNLOAD_MB })}
+        {language.code === 'en' ? '' : ` ${t('settings.meaningEnglishOnly')}`}
       </Text>
       <Text variant="caption" style={styles.note}>
         {status.phase === 'downloading'
-          ? `Downloading, ${Math.round(status.progress * 100)}%.`
+          ? t('settings.meaningDownloading', { percent: Math.round(status.progress * 100) })
           : status.phase === 'indexing'
-            ? `On. Getting to know your journal, ${status.done} of ${status.total}.`
+            ? t('settings.meaningIndexing', { done: status.done, total: status.total })
             : status.phase === 'ready'
-              ? 'On.'
+              ? t('settings.meaningOn')
               : status.phase === 'error'
                 ? status.message
-                : 'Off. The journal is searched by its words.'}
+                : t('settings.meaningOff')}
       </Text>
       {status.phase === 'downloading' ? (
-        <Link label="Stop the download" onPress={cancelMeaningDownload} />
+        <Link label={t('settings.meaningStop')} onPress={cancelMeaningDownload} />
       ) : on ? (
-        <Link label="Turn off and remove the model" onPress={() => turnOffMeaning(db)} />
+        <Link label={t('settings.meaningRemove')} onPress={() => turnOffMeaning(db)} />
       ) : (
         <Link
-          label={`Turn on (${MEANING_DOWNLOAD_MB} MB download)`}
+          label={t('settings.meaningTurnOn', { mb: MEANING_DOWNLOAD_MB })}
           onPress={() => gate('meaning') && turnOnMeaning(db)}
           tone="aurora"
         />

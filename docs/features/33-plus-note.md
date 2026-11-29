@@ -1,4 +1,4 @@
-# Phase 32: A gentle note about Plus at a milestone
+# Phase 33: A gentle note about Plus at a milestone
 
 **Status:** shipped.
 
@@ -27,7 +27,7 @@ glass note under the celebration:
 ## How it works
 
 - **`src/domain/plusNote.ts`**: `plusNoteDue` (the rules above) and the
-  words in `PLUS_NOTE_COPY` (one place to translate).
+  words in `PLUS_NOTE_COPY` (translated in `src/i18n/locales/`).
 - **`src/app/ignite.tsx`**: `usePlusNote` decides once when the screen
   opens and remembers the time under the internal `_plusNote` key (never in
   backups).

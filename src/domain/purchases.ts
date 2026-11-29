@@ -10,6 +10,9 @@
  * "Supporter" in the code means a reader who has Plus.
  */
 
+import { t } from '@/i18n';
+import { formatMonthYear } from '@/i18n/format';
+
 export type ProductKind = 'lifetime' | 'subscription' | 'tip';
 
 export type Product = {
@@ -32,15 +35,23 @@ export const PRODUCTS = {
   lifetime: {
     id: 'stellibria.plus.lifetime',
     kind: 'lifetime',
-    name: 'Lifetime',
-    line: 'Pay once, and Plus is yours for good.',
+    get name() {
+      return t('products.lifetimeName');
+    },
+    get line() {
+      return t('products.lifetimeLine');
+    },
     fallbackPrice: '$24.99',
   },
   yearly: {
     id: 'stellibria.plus.yearly',
     kind: 'subscription',
-    name: 'Yearly',
-    line: 'The best value. Cancel any time.',
+    get name() {
+      return t('products.yearlyName');
+    },
+    get line() {
+      return t('products.yearlyLine');
+    },
     fallbackPrice: '$14.99',
     period: 'year',
     fallbackTrialDays: 7,
@@ -48,30 +59,46 @@ export const PRODUCTS = {
   monthly: {
     id: 'stellibria.plus.monthly',
     kind: 'subscription',
-    name: 'Monthly',
-    line: 'Month by month. Cancel any time.',
+    get name() {
+      return t('products.monthlyName');
+    },
+    get line() {
+      return t('products.monthlyLine');
+    },
     fallbackPrice: '$1.99',
     period: 'month',
   },
   tipSmall: {
     id: 'stellibria.tip.small',
     kind: 'tip',
-    name: 'A cup of tea',
-    line: 'A one-off thank you.',
+    get name() {
+      return t('products.tipSmallName');
+    },
+    get line() {
+      return t('products.tipSmallLine');
+    },
     fallbackPrice: '$1.99',
   },
   tipMedium: {
     id: 'stellibria.tip.medium',
     kind: 'tip',
-    name: 'A paperback',
-    line: 'A one-off thank you.',
+    get name() {
+      return t('products.tipMediumName');
+    },
+    get line() {
+      return t('products.tipMediumLine');
+    },
     fallbackPrice: '$4.99',
   },
   tipLarge: {
     id: 'stellibria.tip.large',
     kind: 'tip',
-    name: 'A hardback',
-    line: 'A one-off thank you.',
+    get name() {
+      return t('products.tipLargeName');
+    },
+    get line() {
+      return t('products.tipLargeLine');
+    },
     fallbackPrice: '$9.99',
   },
 } as const satisfies Record<string, Product>;
@@ -180,5 +207,5 @@ export function supporterSince(s: Supporter): string | null {
   if (!s.since) return null;
   const d = new Date(s.since);
   if (Number.isNaN(d.getTime())) return null;
-  return `since ${d.toLocaleString('en', { month: 'long', year: 'numeric' })}`;
+  return t('plus.since', { date: formatMonthYear(d.getFullYear(), d.getMonth()) });
 }

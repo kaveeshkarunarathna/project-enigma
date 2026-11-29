@@ -13,7 +13,6 @@ import { useLiveQuery } from '@/data/live';
 import { cardSessions, readingNights } from '@/data/sessions';
 import { CARD_CHART_VIEWPORT } from '@/domain/cardSky';
 import {
-  CARD_STYLE_COPY,
   CARD_STYLE_LIST,
   CARD_STYLES,
   canShareStyle,
@@ -35,6 +34,7 @@ import { showPlus, usePlus } from '@/features/purchases/supporter';
 import { useStarChart } from '@/features/sky/useStarChart';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A picture of the reader's sky to share: a story (9:16) or a square, this
@@ -42,6 +42,7 @@ import { space } from '@/theme/tokens';
  * phone; it leaves only through the share sheet, wherever the reader sends it.
  */
 export default function SkyCardScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const insets = useSafeAreaInsets();
   const { width: screenW, height: screenH } = useWindowDimensions();
@@ -102,7 +103,7 @@ export default function SkyCardScreen() {
           {card(fullW, captureRef)}
         </View>
       ) : null}
-      <Screen back title="Share your sky" moon="none" illustrated={false}>
+      <Screen back title={t('share.title')} moon="none" illustrated={false}>
         <View style={styles.preview}>
           <View style={styles.frame}>{card(previewW)}</View>
         </View>
@@ -112,7 +113,7 @@ export default function SkyCardScreen() {
             {CARD_STYLE_LIST.map((id) => (
               <Swatch
                 key={id}
-                label={CARD_STYLE_COPY[id].label}
+                label={t(`looks.card_${id}`)}
                 colors={CARD_STYLES[id].swatch}
                 selected={cardStyle === id}
                 locked={!canShareStyle(id, plus)}
@@ -122,24 +123,24 @@ export default function SkyCardScreen() {
           </View>
           <View style={styles.chips} accessibilityRole="radiogroup">
             <Chip
-              label="Story"
+              label={t('share.story')}
               selected={shape === 'story'}
               onPress={() => setShape('story')}
-              accessibilityLabel="Story, tall 9 by 16"
+              accessibilityLabel={t('share.storyA11y')}
             />
-            <Chip label="Square" selected={shape === 'square'} onPress={() => setShape('square')} />
+            <Chip label={t('share.square')} selected={shape === 'square'} onPress={() => setShape('square')} />
           </View>
           <View style={styles.chips} accessibilityRole="radiogroup">
-            <Chip label="This month" selected={period === 'month'} onPress={() => setPeriod('month')} />
-            <Chip label="All time" selected={period === 'all'} onPress={() => setPeriod('all')} />
+            <Chip label={t('share.thisMonth')} selected={period === 'month'} onPress={() => setPeriod('month')} />
+            <Chip label={t('share.allTime')} selected={period === 'all'} onPress={() => setPeriod('all')} />
           </View>
           <View style={styles.chips}>
             <Chip
-              label="Book titles"
+              label={t('share.bookTitles')}
               selected={showTitles}
               onPress={() => setShowTitles((v) => !v)}
               accessibilityLabel={
-                showTitles ? 'Book titles shown. Tap to hide them' : 'Book titles hidden. Tap to show them'
+                showTitles ? t('share.titlesShown') : t('share.titlesHidden')
               }
             />
           </View>
@@ -147,9 +148,9 @@ export default function SkyCardScreen() {
 
         <View style={styles.share}>
           <Button
-            label={busy ? 'Making your image…' : locked ? 'Share with Plus' : 'Share'}
+            label={busy ? t('share.making') : locked ? t('share.shareWithPlus') : t('share.share')}
             disabled={busy || !CAN_SHARE_CARD || !sky.length}
-            accessibilityHint={locked ? 'Opens Stellibria Plus' : 'Opens the share sheet with this picture'}
+            accessibilityHint={locked ? t('share.shareWithPlusHint') : t('share.shareHint')}
             onPress={async () => {
               // Any style can be tried on; sharing a Plus style asks for Plus.
               if (locked) {
@@ -160,9 +161,9 @@ export default function SkyCardScreen() {
               setNote(null);
               try {
                 const ok = await shareCard(captureRef, shape);
-                if (!ok) setNote('Sharing is not available on this device.');
+                if (!ok) setNote(t('share.unavailable'));
               } catch {
-                setNote('The picture could not be made. Please try again.');
+                setNote(t('share.failed'));
               } finally {
                 setBusy(false);
               }
@@ -171,12 +172,12 @@ export default function SkyCardScreen() {
           <Text variant="caption" style={styles.center}>
             {note ??
               (locked
-                ? `${CARD_STYLE_COPY[cardStyle].label} comes with Plus. Night is free to share.`
+                ? t('share.styleNeedsPlus', { style: t(`looks.card_${cardStyle}`) })
                 : !CAN_SHARE_CARD
-                ? 'Open the app on your phone to share.'
+                ? t('share.openOnPhone')
                 : !sky.length
-                  ? 'Read for a few minutes and your first star appears.'
-                  : 'Made on your phone. No journal words or quotes.')}
+                  ? t('share.readFirst')
+                  : t('share.madeOnPhone'))}
           </Text>
         </View>
       </Screen>

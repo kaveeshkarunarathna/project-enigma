@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
 import { guessFirstPage } from '@/domain/scan';
+import { t } from '@/i18n';
 
 /**
  * The page scanner. Text recognition runs on the phone: Apple Vision on iOS,
@@ -66,7 +67,7 @@ const MAX_PAGES = 2;
  */
 export async function scanPage(source: ScanSource): Promise<ScannedText | null> {
   if (!extractor?.isSupported) {
-    throw new ScanError('unsupported', 'The scanner needs the installed app, not Expo Go or the web.');
+    throw new ScanError('unsupported', t('scan.errUnsupported'));
   }
   const uris = source === 'book' ? await documentPages() : await photo(source);
   if (!uris) return null;
@@ -77,14 +78,14 @@ export async function scanPage(source: ScanSource): Promise<ScannedText | null> 
     }
     const lines = pages.flat();
     if (!lines.some((l) => l.trim())) {
-      throw new ScanError('unreadable', 'No text found. Try again with the page flat and well lit.');
+      throw new ScanError('unreadable', t('scan.errNoText'));
     }
     return { lines, page: guessFirstPage(pages) };
   } catch (e) {
     if (e instanceof ScanError) throw e;
     throw new ScanError(
       'unreadable',
-      'The page could not be read. Try again with the page flat and well lit.',
+      t('scan.errUnreadable'),
     );
   } finally {
     uris.forEach(discardPhoto);
@@ -109,7 +110,7 @@ async function photo(source: 'camera' | 'library'): Promise<string[] | null> {
     if (source === 'camera') throw cameraRefused();
     throw new ScanError(
       'permission',
-      'Stellibria needs access to your photos to read a page. You can allow it in Settings.',
+      t('scan.errPhotos'),
     );
   }
   const options: ImagePicker.ImagePickerOptions = {
@@ -129,7 +130,7 @@ async function photo(source: 'camera' | 'library'): Promise<string[] | null> {
 function cameraRefused() {
   return new ScanError(
     'permission',
-    'Stellibria needs the camera to read a page. You can allow it in Settings.',
+    t('scan.errCamera'),
   );
 }
 

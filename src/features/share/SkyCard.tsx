@@ -1,4 +1,5 @@
 import { useMemo, type ComponentRef, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import Svg, {
   ClipPath,
@@ -20,6 +21,8 @@ import type { StarChart } from '@/domain/starChart';
 import { CARD_STYLES, FOIL_STOPS, type CardStyleId } from '@/domain/cardStyles';
 import type { SkyColourId } from '@/domain/skyColours';
 import { cardBackdrop } from '@/features/share/cardBackdrop';
+import { useLanguage } from '@/i18n/LocaleProvider';
+import { scriptType } from '@/i18n/script';
 import { fontFamily, NIGHT_PALETTES } from '@/theme/tokens';
 
 export type CardView = ComponentRef<typeof View>;
@@ -91,6 +94,8 @@ export function SkyCard({
   cardStyle = 'night',
   skyColour = 'indigo',
 }: Props) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   // A Night card takes the ground and labels of the reader's colour of the night.
   const look =
     cardStyle === 'night'
@@ -130,7 +135,9 @@ export function SkyCard({
   const stars = sky?.stars ?? [];
 
   const figures = cardFigures(summary);
-  const t = (style: TextStyle): TextStyle => style;
+  const st = (style: TextStyle): TextStyle => style;
+  // Translated words follow their script's type rules; book titles and the wordmark keep Latin tracking.
+  const tr = (style: TextStyle): TextStyle => scriptType(style, language.script);
 
   return (
     <View
@@ -138,7 +145,10 @@ export function SkyCard({
       collapsable={false}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Your reading sky card. ${period}. ${figures.map((f) => `${f.value} ${f.unit}`).join(', ')}.`}
+      accessibilityLabel={t('share.a11yCard', {
+        period,
+        figures: figures.map((f) => `${f.value} ${f.unit}`).join(t('common.listSeparator')),
+      })}
       style={{ width, height, backgroundColor: look.ground, overflow: 'hidden' }}>
       {backdrop ? (
         <Image
@@ -293,7 +303,7 @@ export function SkyCard({
           <Text
             allowFontScaling={false}
             numberOfLines={2}
-            style={t({
+            style={st({
               fontFamily: fontFamily.serifItalic,
               fontSize: (n.complete ? 12.5 : 11) * k,
               lineHeight: (n.complete ? 16 : 14) * k,
@@ -309,13 +319,13 @@ export function SkyCard({
       <View style={[styles.abs, { left: 24 * k, top: L.head * k, right: 96 * k }]}>
         <Text
           allowFontScaling={false}
-          style={t({ ...label, fontSize: 10 * k, letterSpacing: 3.2 * k, color: look.muted })}>
-          My reading sky
+          style={tr({ ...label, fontSize: 10 * k, letterSpacing: 3.2 * k, color: look.muted })}>
+          {t('share.cardHeading')}
         </Text>
         <Text
           allowFontScaling={false}
           numberOfLines={1}
-          style={t({
+          style={tr({
             ...heading,
             fontSize: L.title * k,
             letterSpacing: L.title * 0.2 * k,
@@ -331,8 +341,8 @@ export function SkyCard({
           style={[styles.abs, styles.center, { left: 0, right: 0, top: (skyBox.y + skyBox.h * 0.42) * k }]}>
           <Text
             allowFontScaling={false}
-            style={t({ ...label, fontSize: 11 * k, letterSpacing: 3 * k, color: look.muted })}>
-            The first star is waiting
+            style={tr({ ...label, fontSize: 11 * k, letterSpacing: 3 * k, color: look.muted })}>
+            {t('share.firstStarWaiting')}
           </Text>
         </View>
       ) : null}
@@ -347,7 +357,7 @@ export function SkyCard({
           <View key={f.unit} style={{ flex: f.unit.length > 9 ? 1.35 : 1 }}>
             <Text
               allowFontScaling={false}
-              style={t({
+              style={st({
                 fontFamily: fontFamily.light,
                 fontSize: L.number * k,
                 lineHeight: L.number * 1.2 * k,
@@ -358,8 +368,8 @@ export function SkyCard({
             </Text>
             <Text
               allowFontScaling={false}
-              numberOfLines={1}
-              style={t({
+              numberOfLines={language.script === 'latin' ? 1 : 2}
+              style={tr({
                 ...label,
                 fontSize: 9 * k,
                 letterSpacing: 1.8 * k,
@@ -389,7 +399,7 @@ export function SkyCard({
                 <Text
                   allowFontScaling={false}
                   numberOfLines={1}
-                  style={t({
+                  style={st({
                     ...heading,
                     flex: 1,
                     fontSize: 10.5 * k,
@@ -406,7 +416,7 @@ export function SkyCard({
             <Text
               allowFontScaling={false}
               numberOfLines={1}
-              style={t({ ...heading, fontSize: 9.5 * k, letterSpacing: 1.8 * k, color: look.ink })}>
+              style={st({ ...heading, fontSize: 9.5 * k, letterSpacing: 1.8 * k, color: look.ink })}>
               {summary.titles.join('  ·  ')}
             </Text>
           </View>
@@ -416,7 +426,7 @@ export function SkyCard({
       <View style={[styles.abs, styles.center, { left: 0, right: 0, top: L.mark * k }]}>
         <Text
           allowFontScaling={false}
-          style={t({
+          style={st({
             ...heading,
             fontSize: 11 * k,
             letterSpacing: 6 * k,

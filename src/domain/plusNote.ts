@@ -4,9 +4,10 @@
  * for the first finished book, never for Plus readers, and at most once in
  * 30 days. It sits quietly under the celebration with a "Not now".
  *
- * Words the reader sees live in `PLUS_NOTE_COPY`, so they can be
- * translated in one place.
+ * Words the reader sees come from the locale files (`ignite.plusNote*`)
+ * through `PLUS_NOTE_COPY`.
  */
+import { t } from '@/i18n';
 
 /** Days between notes. */
 export const PLUS_NOTE_GAP_DAYS = 30;
@@ -30,8 +31,14 @@ export function plusNoteDue(input: {
 }
 
 export const PLUS_NOTE_COPY = {
-  title: (books: number) => `${books} stars in your sky`,
-  line: 'Stellibria is made by one person, with no ads and nothing tracked. Plus opens every path, the classics, new colours of the night and more, and keeps the sky growing.',
-  more: 'See Plus',
-  notNow: 'Not now',
+  title: (books: number) => t('ignite.plusNoteTitle', { count: books }),
+  get line() {
+    return t('ignite.plusNoteLine');
+  },
+  get more() {
+    return t('ignite.plusNoteMore');
+  },
+  get notNow() {
+    return t('ignite.plusNoteNotNow');
+  },
 };

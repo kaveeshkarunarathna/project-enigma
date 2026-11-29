@@ -4,9 +4,9 @@
  * icon is free. Drawn by `scripts/make-icons.py`; the native names must match
  * the `expo-alternate-app-icons` entries in app.json.
  *
- * Words the reader sees live in `APP_ICON_COPY`, so they can be translated
- * in one place.
+ * Words the reader sees come from the locale files through `APP_ICON_COPY`.
  */
+import { t } from '@/i18n';
 
 export type AppIconId = 'default' | 'aurora' | 'rose' | 'ocean' | 'gold';
 
@@ -20,13 +20,17 @@ export const APP_ICONS: Record<AppIconId, { native: string | null; plus: boolean
 
 export const APP_ICON_LIST: AppIconId[] = ['default', 'aurora', 'rose', 'ocean', 'gold'];
 
-export const APP_ICON_COPY: Record<AppIconId, { label: string }> = {
-  default: { label: 'Stellibria' },
-  aurora: { label: 'Aurora' },
-  rose: { label: 'Rose dusk' },
-  ocean: { label: 'Deep ocean' },
-  gold: { label: 'Gold' },
-};
+/** Each icon's name, in the reader's language (keys `looks.icon_*`). */
+export const APP_ICON_COPY: Record<AppIconId, { readonly label: string }> = Object.fromEntries(
+  APP_ICON_LIST.map((id) => [
+    id,
+    {
+      get label() {
+        return t(`looks.icon_${id}`);
+      },
+    },
+  ]),
+) as Record<AppIconId, { readonly label: string }>;
 
 /** The icon for a name the phone reports (null is the default icon). Unknown names count as the default. */
 export function appIconFromNative(name: string | null | undefined): AppIconId {

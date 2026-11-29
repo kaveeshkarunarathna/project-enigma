@@ -31,15 +31,16 @@ import { addPathBookToShelf } from '@/features/paths/addPathBook';
 import { GENRE_LABEL } from '@/features/paths/genres';
 import { space } from '@/theme/tokens';
 import { useFreeLimits } from '@/features/purchases/supporter';
+import { translatedRecord } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const STATE_LABEL: Record<PathStarState, string> = {
-  finished: 'Finished',
-  reading: 'Reading now',
-  shelf: 'On your shelf',
+  ...translatedRecord(['finished', 'reading', 'shelf'] as const, (s) => `path.state_${s}`),
   none: '',
 };
 
 export default function PathScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const { roomForPath } = useFreeLimits();
@@ -49,8 +50,8 @@ export default function PathScreen() {
 
   if (!path) {
     return (
-      <Screen back title="Path">
-        {!loading ? <EmptyState heading="This path is gone" body="It may have been deleted." /> : null}
+      <Screen back title={t('path.title')}>
+        {!loading ? <EmptyState heading={t('path.goneHeading')} body={t('session.goneBody')} /> : null}
       </Screen>
     );
   }
@@ -61,7 +62,7 @@ export default function PathScreen() {
   const nextIndex = progress.states.findIndex((s) => s !== 'finished');
 
   return (
-    <Screen back title={path.title} caption={path.subtitle ?? (mine ? 'Your own path' : undefined)}>
+    <Screen back title={path.title} caption={path.subtitle ?? (mine ? t('path.yourOwn') : undefined)}>
       {path.books.length ? (
         <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.sky}>
           {width ? (
@@ -72,7 +73,7 @@ export default function PathScreen() {
               width={width}
               height={180}
               focus={following && nextIndex >= 0 ? nextIndex : null}
-              accessibilityLabel={`Constellation of ${progress.total} stars, ${progress.finished} lit, ${Math.floor(progress.fraction * 100)}% of the way`}
+              accessibilityLabel={t('path.a11y', { count: progress.total, done: progress.finished, percent: Math.floor(progress.fraction * 100) })}
             />
           ) : null}
         </View>
@@ -81,35 +82,35 @@ export default function PathScreen() {
       <View style={styles.summary}>
         {progress.complete ? (
           <Text variant="heading" tone="aurora">
-            The constellation is complete.
+            {t('path.complete')}
           </Text>
         ) : null}
         <Text variant="caption">
           {[
             path.genre ? GENRE_LABEL[path.genre] : null,
-            `${progress.total} ${progress.total === 1 ? 'book' : 'books'}`,
-            progress.finished ? `${progress.finished} finished` : null,
+            t('backup.books', { count: progress.total }),
+            progress.finished ? t('path.finishedCount', { count: progress.finished }) : null,
             !progress.complete && progress.fraction > 0
-              ? `${Math.max(1, Math.floor(progress.fraction * 100))}% of the constellation lit`
+              ? t('path.percentLit', { percent: Math.max(1, Math.floor(progress.fraction * 100)) })
               : null,
           ]
             .filter(Boolean)
-            .join(', ')}
+            .join(t('common.listSeparator'))}
         </Text>
         {path.description ? <Text tone="mist">{path.description}</Text> : null}
       </View>
 
       {!following ? <Button
-          label="Follow this path"
+          label={t('path.follow')}
           onPress={async () => {
             if (path.source !== 'curated' || (await roomForPath())) await joinPath(db, path.id, true);
           }}
         /> : null}
 
-      <Section title={mine ? 'Your books, in order' : 'The books, in order'}>
+      <Section title={mine ? t('path.yourBooks') : t('path.theBooks')}>
         {!path.books.length ? (
           <Text tone="mist" style={styles.pad}>
-            No books yet. Add the first one below.
+            {t('path.noBooks')}
           </Text>
         ) : null}
         {path.books.map((b, i) => (
@@ -130,21 +131,21 @@ export default function PathScreen() {
         {mine ? (
           <>
             <TextLink
-              label="Add a book"
+              label={t('path.addBook')}
               tone="aurora"
               onPress={() => router.push({ pathname: '/search', params: { pathId: path.id } })}
             />
             <TextLink
-              label="Rename or describe"
+              label={t('path.rename')}
               onPress={() => router.push({ pathname: '/paths/new', params: { id: path.id } })}
             />
             <TextLink
-              label="Delete this path"
+              label={t('path.delete')}
               onPress={() =>
-                Alert.alert('Delete this path?', 'Your books stay on your shelf.', [
-                  { text: 'Keep it', style: 'cancel' },
+                Alert.alert(t('path.deleteTitle'), t('path.deleteBody'), [
+                  { text: t('book.keepIt'), style: 'cancel' },
                   {
-                    text: 'Delete',
+                    text: t('common.delete'),
                     style: 'destructive',
                     onPress: async () => {
                       await deleteUserPath(db, path.id);
@@ -156,7 +157,7 @@ export default function PathScreen() {
             />
           </>
         ) : following ? (
-          <TextLink label="Stop following" onPress={() => joinPath(db, path.id, false)} />
+          <TextLink label={t('path.stopFollowing')} onPress={() => joinPath(db, path.id, false)} />
         ) : null}
       </View>
     </Screen>
@@ -176,6 +177,7 @@ function PathBookRow({
   shelfBook: Book | null;
   state: PathStarState;
 }) {
+  const { t } = useTranslation();
   const db = useDb();
   const { roomForBook, roomForPath } = useFreeLimits();
   const [open, setOpen] = useState(false);
@@ -203,8 +205,8 @@ function PathBookRow({
     <View style={styles.bookRow}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${index + 1}. ${entry.title}${entry.author ? `, ${entry.author}` : ''}. ${STATE_LABEL[state]}`}
-        accessibilityHint={shelfBook ? 'Opens the book' : 'Shows ways to add it to your shelf'}
+        accessibilityLabel={`${index + 1}. ${entry.title}${entry.author ? `${t('common.listSeparator')}${entry.author}` : ''}. ${STATE_LABEL[state]}`}
+        accessibilityHint={shelfBook ? t('sky.opensBook') : t('search.hintShelf')}
         haptic={false}
         onPress={() =>
           shelfBook
@@ -230,21 +232,21 @@ function PathBookRow({
         <View style={styles.tools}>
           <IconButton
             icon={ArrowUpIcon}
-            label={`Move ${entry.title} up`}
+            label={t('path.moveUp', { title: entry.title })}
             tone="mist"
             size={18}
             onPress={() => moveBookInUserPath(db, path.id, index, index - 1)}
           />
           <IconButton
             icon={ArrowDownIcon}
-            label={`Move ${entry.title} down`}
+            label={t('path.moveDown', { title: entry.title })}
             tone="mist"
             size={18}
             onPress={() => moveBookInUserPath(db, path.id, index, index + 1)}
           />
           <IconButton
             icon={XIcon}
-            label={`Remove ${entry.title} from this path`}
+            label={t('path.removeFrom', { title: entry.title })}
             tone="mist"
             size={18}
             onPress={() => removeBookFromUserPath(db, path.id, entry.position)}
@@ -255,17 +257,17 @@ function PathBookRow({
         <View style={styles.choices}>
           {classic ? (
             <Button
-              label="Read it here, free"
-              accessibilityHint="A public-domain book you can read in the app"
+              label={t('path.readFree')}
+              accessibilityHint={t('path.readFreeHint')}
               onPress={() => router.push({ pathname: '/classics/[id]', params: { id: classic.id } })}
             />
           ) : (
-            <Button label="Start reading" onPress={() => add('reading')} disabled={busy} />
+            <Button label={t('book.startReading')} onPress={() => add('reading')} disabled={busy} />
           )}
           {classic ? (
-            <Button kind="quiet" label="I have a copy" onPress={() => add('reading')} disabled={busy} />
+            <Button kind="quiet" label={t('path.haveCopy')} onPress={() => add('reading')} disabled={busy} />
           ) : null}
-          <Button kind="quiet" label="Want to read" onPress={() => add('want')} disabled={busy} />
+          <Button kind="quiet" label={t('books.status_want')} onPress={() => add('want')} disabled={busy} />
         </View>
       ) : null}
     </View>

@@ -4,6 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { backupFileName, type Backup } from '@/domain/backup';
+import { t } from '@/i18n';
 
 /**
  * Hands a backup to the reader as a file. On the phone it goes through the
@@ -34,7 +35,7 @@ export async function shareBackup(backup: Backup): Promise<boolean> {
     await Sharing.shareAsync(file.uri, {
       mimeType: 'application/json',
       UTI: 'public.json',
-      dialogTitle: 'Keep your Stellibria backup',
+      dialogTitle: t('settings.backupDialogTitle'),
     });
     return true;
   } finally {

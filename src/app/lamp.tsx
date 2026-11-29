@@ -49,6 +49,8 @@ import { useReaderGenre } from '@/features/paths/useReaderGenre';
 import { litBeads, ringSize, sessionStardust, starBrightness, bookCompletion } from '@/domain/progress';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
+import { formatNumber } from '@/i18n/format';
+import { useTranslation } from 'react-i18next';
 
 const LAMP_KEY = 'lamp';
 const LIGHT_TURN_MS = 14_000;
@@ -60,6 +62,7 @@ const KEEP_AWAKE_TAG = 'stellibria-lamp';
  * itself; then you can note the page you reached and a thought, or keep reading.
  */
 export default function LampScreen() {
+  const { t } = useTranslation();
   const { bookId } = useLocalSearchParams<{ bookId?: string }>();
   const db = useDb();
   const { colors, reduceMotion } = useTheme();
@@ -126,9 +129,9 @@ export default function LampScreen() {
   useEffect(() => {
     if (state.phase !== 'running') return;
     const tick = () => {
-      const t = Date.now();
-      setNow(t);
-      if (isDue(state, t)) finish(t);
+      const at = Date.now();
+      setNow(at);
+      if (isDue(state, at)) finish(at);
     };
     tick();
     const id = setInterval(tick, 500);
@@ -179,12 +182,12 @@ export default function LampScreen() {
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <IconButton
           icon={XIcon}
-          label={running ? 'Close the lamp. Your time keeps counting.' : 'Close'}
+          label={running ? t('lamp.closeRunning') : t('common.close')}
           tone="mist"
           onPress={goBack}
         />
         <Text variant="caption" numberOfLines={1} style={styles.topTitle}>
-          {book ? book.title : 'Reading without a book'}
+          {book ? book.title : t('lamp.noBook')}
         </Text>
         <View style={styles.topSpacer} />
       </View>
@@ -201,22 +204,22 @@ export default function LampScreen() {
               lit={progress ? litBeads(progress) : 0}
               spin={!running}
               lampAngle={state.phase === 'setup' ? undefined : angle}
-              accessibilityLabel={book ? `The star of ${book.title}` : 'A reading star'}
+              accessibilityLabel={book ? t('lamp.starOf', { title: book.title }) : t('lamp.aStar')}
             />
             <Text
               variant="hero"
               accessibilityRole="timer"
-              accessibilityLabel={`${clock} ${target != null ? 'left' : 'read'}`}>
+              accessibilityLabel={target != null ? t('lamp.clockLeft', { clock }) : t('lamp.clockRead', { clock })}>
               {clock}
             </Text>
             <Text variant="caption">
               {state.phase === 'setup'
-                ? 'Choose how long, or read open-ended.'
+                ? t('lamp.chooseHowLong')
                 : state.phase === 'paused'
-                  ? 'Paused. The lamp waits for you.'
+                  ? t('lamp.paused')
                   : state.phase === 'complete'
-                    ? 'read this session'
-                    : `${liveStardust} stardust gathering`}
+                    ? t('lamp.readThisSession')
+                    : t('lamp.stardustGathering', { count: liveStardust })}
             </Text>
           </View>
 
@@ -226,20 +229,20 @@ export default function LampScreen() {
                 {LAMP_DURATIONS.map((m) => (
                   <Chip
                     key={m}
-                    label={String(m)}
-                    accessibilityLabel={`${m} minutes`}
+                    label={formatNumber(m)}
+                    accessibilityLabel={t('sessions.minutes', { count: m })}
                     selected={state.mode.kind === 'countdown' && state.mode.minutes === m}
                     onPress={() => dispatch({ type: 'choose', mode: { kind: 'countdown', minutes: m } })}
                   />
                 ))}
                 <Chip
-                  label="Open"
-                  accessibilityLabel="Open-ended, counts up"
+                  label={t('lamp.open')}
+                  accessibilityLabel={t('lamp.openA11y')}
                   selected={state.mode.kind === 'open'}
                   onPress={() => dispatch({ type: 'choose', mode: { kind: 'open' } })}
                 />
               </View>
-              <Button label="Light the lamp" onPress={() => dispatch({ type: 'start', now: Date.now() })} />
+              <Button label={t('sky.lightLamp')} onPress={() => dispatch({ type: 'start', now: Date.now() })} />
             </View>
           ) : null}
 
@@ -248,16 +251,16 @@ export default function LampScreen() {
               {state.phase === 'running' ? (
                 <Button
                   kind="quiet"
-                  label="Pause"
+                  label={t('lamp.pause')}
                   onPress={() => dispatch({ type: 'pause', now: Date.now() })}
                 />
               ) : (
-                <Button label="Resume" onPress={() => dispatch({ type: 'resume', now: Date.now() })} />
+                <Button label={t('lamp.resume')} onPress={() => dispatch({ type: 'resume', now: Date.now() })} />
               )}
               <Button
                 kind="quiet"
-                label="End"
-                accessibilityHint="Ends the session. Every minute still counts."
+                label={t('lamp.end')}
+                accessibilityHint={t('lamp.endHint')}
                 onPress={() => finish(Date.now())}
               />
             </View>
@@ -265,19 +268,19 @@ export default function LampScreen() {
 
           {state.phase === 'complete' && tooShort ? (
             <View style={styles.after}>
-              <Text variant="heading">Too short to count</Text>
+              <Text variant="heading">{t('lamp.tooShort')}</Text>
               <Text tone="mist">
-                Sessions under 20 seconds are not saved. The lamp is ready when you are.
+                {t('lamp.tooShortLine')}
               </Text>
               <View style={styles.row}>
                 <Button
-                  label="Try again"
+                  label={t('common.tryAgain')}
                   onPress={() => {
                     setTooShort(false);
                     dispatch({ type: 'reset' });
                   }}
                 />
-                <Button kind="quiet" label="Close" onPress={goBack} />
+                <Button kind="quiet" label={t('common.close')} onPress={goBack} />
               </View>
             </View>
           ) : null}
@@ -317,6 +320,7 @@ function AfterSession({
   book: Book | null;
   onKeepReading: () => void;
 }) {
+  const { t } = useTranslation();
   const db = useDb();
   const hasBook = !!book;
   const hasChapters = !!book?.chapterCount;
@@ -356,7 +360,7 @@ function AfterSession({
       if (markFinished && result.session.bookId) {
         router.replace({ pathname: '/ignite', params: { bookId: result.session.bookId } });
       } else {
-        whisper(thought.trim() ? 'Your night and your thought are kept' : "Tonight's star is in your sky", {
+        whisper(thought.trim() ? t('lamp.keptWithThought') : t('lamp.starInSky'), {
           haptic: false,
         });
         goBack();
@@ -370,12 +374,12 @@ function AfterSession({
     <View style={styles.after}>
       <View style={styles.afterHead}>
         <Text variant="heading">
-          {result.firstOfNight ? 'A new star in your sky' : 'Tonight’s moon is fuller'}
+          {result.firstOfNight ? t('lamp.newStar') : t('lamp.moonFuller')}
         </Text>
         <Text tone="mist">
-          {minutes} {minutes === 1 ? 'minute' : 'minutes'} saved to tonight, and {result.session.stardust}{' '}
-          stardust
-          {hasBook ? ' for this book.' : '.'}
+          {hasBook
+            ? t('lamp.savedForBook', { minutes: t('sessions.minutes', { count: minutes }), stardust: result.session.stardust })
+            : t('lamp.saved', { minutes: t('sessions.minutes', { count: minutes }), stardust: result.session.stardust })}
         </Text>
       </View>
 
@@ -385,10 +389,10 @@ function AfterSession({
           {hasChapters ? (
             <View style={styles.stepper}>
               <Text tone="mist" style={styles.flex}>
-                Chapters finished
+                {t('lamp.chaptersFinished')}
               </Text>
               <Button kind="quiet" label="−" onPress={() => setChapters((c) => Math.max(0, c - 1))} />
-              <Text variant="heading" accessibilityLabel={`${chapters} chapters`}>
+              <Text variant="heading" accessibilityLabel={t('lamp.chapters', { count: chapters })}>
                 {chapters}
               </Text>
               <Button kind="quiet" label="+" onPress={() => setChapters((c) => c + 1)} />
@@ -400,29 +404,29 @@ function AfterSession({
             onPress={() => setFinished((f) => !f)}
             style={styles.check}>
             <Text tone={finished ? 'aurora' : 'mist'}>
-              {finished ? 'I finished this book' : 'Did you finish the book?'}
+              {finished ? t('lamp.finished') : t('lamp.didYouFinish')}
             </Text>
           </Pressable>
         </View>
       ) : null}
 
       <View style={styles.question}>
-        <Text variant="caption">Tonight’s question, if you like</Text>
+        <Text variant="caption">{t('lamp.questionIfYouLike')}</Text>
         <Text style={styles.questionText}>{prompt.text}</Text>
         <Text variant="caption">{PROMPT_AUTHOR}</Text>
       </View>
       <TextField
-        accessibilityLabel={`Your answer to: ${prompt.text}`}
-        placeholder="A line or two. It stays on your phone."
+        accessibilityLabel={t('lamp.answerTo', { question: prompt.text })}
+        placeholder={t('lamp.answerPlaceholder')}
         value={thought}
         onChangeText={setThought}
         multiline
-        hint="Answering adds a teal halo to tonight’s moon."
+        hint={t('lamp.answerHint')}
       />
 
       <View style={styles.row}>
-        <Button label="Done" onPress={done} disabled={busy} />
-        <Button kind="quiet" label="Keep reading" onPress={onKeepReading} disabled={busy} />
+        <Button label={t('common.done')} onPress={done} disabled={busy} />
+        <Button kind="quiet" label={t('book.keepReading')} onPress={onKeepReading} disabled={busy} />
       </View>
     </View>
   );

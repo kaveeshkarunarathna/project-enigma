@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -32,7 +33,9 @@ const JUMPS = [5, 10, 20] as const;
  * page is big and editable, minus and plus nudge it, and quick jumps add a
  * few pages at a time. It says how many pages that makes tonight.
  */
-export function PageStepper({ value, onChange, from, total, label = 'Stopped on page' }: Props) {
+export function PageStepper({ value, onChange, from, total, label: labelProp }: Props) {
+  const { t } = useTranslation();
+  const label = labelProp ?? t('stepper.stoppedOn');
   const { colors, reduceMotion } = useTheme();
   // The page number gives a small tick each time it moves, like a counter wheel.
   const tick = useSharedValue(1);
@@ -53,7 +56,7 @@ export function PageStepper({ value, onChange, from, total, label = 'Stopped on 
       <View style={styles.row}>
         <IconButton
           icon={MinusIcon}
-          label="One page back"
+          label={t('stepper.back')}
           tone="mist"
           onPress={() => onChange(clamp(value - 1))}
         />
@@ -62,7 +65,7 @@ export function PageStepper({ value, onChange, from, total, label = 'Stopped on 
             value={value ? String(value) : ''}
             onChangeText={(t) => onChange(clamp(parseInt(t.replace(/\D/g, ''), 10) || 0))}
             keyboardType="number-pad"
-            accessibilityLabel={`${label}${total ? `, of ${total}` : ''}`}
+            accessibilityLabel={total ? t('stepper.a11yOf', { label, total }) : label}
             placeholder={String(from || 0)}
             placeholderTextColor={colors.mist}
             selectTextOnFocus
@@ -71,13 +74,13 @@ export function PageStepper({ value, onChange, from, total, label = 'Stopped on 
         </Animated.View>
         <IconButton
           icon={PlusIcon}
-          label="One page on"
+          label={t('stepper.on')}
           tone="mist"
           onPress={() => onChange(clamp(value + 1))}
         />
         {total ? (
           <Text tone="mist" numberOfLines={1} style={styles.total}>
-            of {total}
+            {t('stepper.ofTotal', { total })}
           </Text>
         ) : null}
       </View>

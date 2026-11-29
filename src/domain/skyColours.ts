@@ -4,9 +4,10 @@
  * keeps the calm of the indigo sky: dark, low in saturation, with the same
  * cream starlight; only the hue of the sky and its nebula changes.
  *
- * Words shown to the reader live in `SKY_COLOUR_COPY`, so they can be
- * translated in one place.
+ * Words shown to the reader come from the locale files through
+ * `SKY_COLOUR_COPY`.
  */
+import { t } from '@/i18n';
 
 export type SkyColourId = 'indigo' | 'aurora' | 'rose' | 'ocean';
 
@@ -74,13 +75,17 @@ export const SKY_COLOURS: Record<SkyColourId, SkyColour> = {
 /** The order colourways are offered in. */
 export const SKY_COLOUR_LIST: SkyColourId[] = ['indigo', 'aurora', 'rose', 'ocean'];
 
-/** What the reader reads about each colourway. */
-export const SKY_COLOUR_COPY: Record<SkyColourId, { label: string }> = {
-  indigo: { label: 'Indigo' },
-  aurora: { label: 'Aurora' },
-  rose: { label: 'Rose dusk' },
-  ocean: { label: 'Deep ocean' },
-};
+/** What the reader reads about each colourway, in their language (keys `looks.sky_*`). */
+export const SKY_COLOUR_COPY: Record<SkyColourId, { readonly label: string }> = Object.fromEntries(
+  SKY_COLOUR_LIST.map((id) => [
+    id,
+    {
+      get label() {
+        return t(`looks.sky_${id}`);
+      },
+    },
+  ]),
+) as Record<SkyColourId, { readonly label: string }>;
 
 export function isSkyColour(x: unknown): x is SkyColourId {
   return typeof x === 'string' && x in SKY_COLOURS;

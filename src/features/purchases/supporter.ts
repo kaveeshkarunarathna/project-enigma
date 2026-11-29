@@ -12,6 +12,7 @@ import { isSupporter, NO_SUPPORTER, productById, type Supporter } from '@/domain
 
 import { getStore } from './getStore';
 import type { Store } from './store';
+import { t } from '@/i18n';
 
 /**
  * Connects to the store when the app opens: finishes anything left over,
@@ -21,7 +22,7 @@ export function startPurchases(db: Db, store: Store): () => void {
   const stop = store.onLatePurchase(async (productId) => {
     await recordPurchase(db, productId);
     const p = productById(productId);
-    whisper(p?.kind === 'tip' ? 'Thank you for the tip' : 'Thank you for supporting Stellibria');
+    whisper(p?.kind === 'tip' ? t('plus.thanksTip') : t('plus.thanksSupport'));
   });
   void refreshFromStore(db, store);
   return stop;

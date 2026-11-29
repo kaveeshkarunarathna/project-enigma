@@ -12,6 +12,7 @@ import { addBookToUserPath, createUserPath, getPath, updateUserPath } from '@/da
 import { GENRE_LABEL, GENRES } from '@/features/paths/genres';
 import { space } from '@/theme/tokens';
 import { PlusOnly } from '@/components/PlusOnly';
+import { useTranslation } from 'react-i18next';
 
 /** Create a reader-made path, or rename one with `?id=...`. */
 export default function NewPathScreenGate() {
@@ -23,6 +24,7 @@ export default function NewPathScreenGate() {
 }
 
 function NewPathScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   // `withTitle`/`withAuthor`: start the path with this book (from a suggestion).
   const { id, withTitle, withAuthor } = useLocalSearchParams<{
@@ -70,7 +72,7 @@ function NewPathScreen() {
         router.push({ pathname: '/search', params: { pathId: path.id } });
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save the path.');
+      setError(e instanceof Error ? e.message : t('newPath.couldNotSave'));
       setBusy(false);
     }
   }
@@ -78,24 +80,24 @@ function NewPathScreen() {
   return (
     <Screen
       back
-      title={id ? 'Your path' : 'A new path'}
-      caption="A few books that belong together. You can reorder them any time.">
+      title={id ? t('newPath.yourPath') : t('suggestions.newPath')}
+      caption={t('newPath.caption')}>
       <TextField
-        label="Name"
+        label={t('newPath.name')}
         value={title}
         onChangeText={setTitle}
-        placeholder="Winter fantasy, Books about time…"
+        placeholder={t('newPath.namePlaceholder')}
         autoFocus={!id}
       />
       <TextField
-        label="What ties them together"
+        label={t('newPath.tie')}
         value={description}
         onChangeText={setDescription}
         multiline
-        hint="Optional"
+        hint={t('newBook.optional')}
       />
       <View style={styles.field}>
-        <Text variant="label">Kind of books</Text>
+        <Text variant="label">{t('newPath.kind')}</Text>
         <View style={styles.chips} accessibilityRole="radiogroup">
           {GENRES.map((g) => (
             <Chip
@@ -106,12 +108,12 @@ function NewPathScreen() {
             />
           ))}
         </View>
-        <Text variant="caption">Tonight’s questions lean towards this kind of book.</Text>
+        <Text variant="caption">{t('newPath.kindLine')}</Text>
       </View>
       {error ? <Text tone="aurora">{error}</Text> : null}
       <View style={styles.action}>
         <Button
-          label={id ? 'Save' : withTitle ? `Create it with ${withTitle}` : 'Create and add books'}
+          label={id ? t('common.save') : withTitle ? t('newPath.createWith', { title: withTitle }) : t('newPath.create')}
           onPress={save}
           disabled={!title.trim() || busy}
         />

@@ -14,6 +14,7 @@ import {
   removeModel,
   type ModelFiles,
 } from '@/services/embedder';
+import { t } from '@/i18n';
 
 /**
  * Search by meaning on this phone: turning it on (one download), keeping the
@@ -79,7 +80,7 @@ export async function turnOnMeaning(db: Db): Promise<void> {
     set(
       abort?.signal.aborted
         ? { phase: 'off' }
-        : { phase: 'error', message: 'The download did not finish. Check the connection and try again.' },
+        : { phase: 'error', message: t('settings.meaningDownloadFailed') },
     );
   } finally {
     abort = null;
@@ -123,7 +124,7 @@ export async function refreshIndex(db: Db): Promise<void> {
     } while (again);
     if (status.phase === 'indexing') set({ phase: 'ready' });
   } catch {
-    set({ phase: 'error', message: 'Search by meaning could not start. Words still work.' });
+    set({ phase: 'error', message: t('settings.meaningCouldNotStart') });
   } finally {
     indexing = false;
   }

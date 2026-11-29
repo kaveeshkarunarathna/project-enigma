@@ -1,6 +1,7 @@
 import { router, useIsFocused } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   GestureDetector,
@@ -86,6 +87,8 @@ import { SKY_CLOUDS } from '@/features/sky/look';
 import { useTilt, type Tilt } from '@/features/sky/useTilt';
 import { useTheme } from '@/theme/theme';
 import { fontFamily, motion, radius, space } from '@/theme/tokens';
+import { t } from '@/i18n';
+import { formatMonthYear } from '@/i18n/format';
 
 /**
  * The sky: the first screen and the heart of the app. What the reader has
@@ -96,6 +99,7 @@ import { fontFamily, motion, radius, space } from '@/theme/tokens';
  * foot of the sky; pull it up for tonight.
  */
 export default function SkyScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const insets = useSafeAreaInsets();
   const { active: supporterActive } = useSupporter();
@@ -404,7 +408,7 @@ export default function SkyScreen() {
           accessible
           accessibilityRole="image"
           accessibilityLabel={chartSummary(chart)}
-          accessibilityHint="Drag to turn the sky, pinch to come closer, tap a constellation to bring it close">
+          accessibilityHint={t('sky.a11yHint')}>
           {scene && !empty ? (
             <SkyScene
               scene={scene}
@@ -438,9 +442,9 @@ export default function SkyScreen() {
 
       {empty ? (
         <View pointerEvents="none" style={[styles.empty, { top: skyTop + skyHeight * 0.34 }]}>
-          <Text style={styles.emptyTitle}>Your first star is waiting</Text>
+          <Text style={styles.emptyTitle}>{t('sky.emptyTitle')}</Text>
           <Text variant="caption" style={styles.center}>
-            Finish a book and it lights up here. Follow a path and its books join into a constellation.
+            {t('sky.emptyLine')}
           </Text>
         </View>
       ) : null}
@@ -449,18 +453,22 @@ export default function SkyScreen() {
         <View style={styles.titleBlock}>
           <View style={styles.titleRow}>
             <Text style={styles.skyTitle} accessibilityRole="header">
-              Your sky
+              {t('sky.title')}
             </Text>
             {supporterActive ? (
-              <View accessible accessibilityLabel="Supporter star" style={styles.supporterStar}>
+              <View accessible accessibilityLabel={t('sky.supporterStar')} style={styles.supporterStar}>
                 <SupporterStar size={22} />
               </View>
             ) : null}
           </View>
           {chart && !empty ? (
             <Text variant="caption">
-              {plural(chart.booksFinished, 'book')} read
-              {constellationsDone ? `, ${plural(constellationsDone, 'constellation')} complete` : ''}
+              {constellationsDone
+                ? t('sky.booksReadAndComplete', {
+                    books: t('sky.booksRead', { count: chart.booksFinished }),
+                    count: constellationsDone,
+                  })
+                : t('sky.booksRead', { count: chart.booksFinished })}
             </Text>
           ) : null}
         </View>
@@ -468,7 +476,7 @@ export default function SkyScreen() {
           {!empty ? (
             <IconButton
               icon={ExportIcon}
-              label="Share your sky as a picture"
+              label={t('sky.shareLabel')}
               tone="mist"
               size={22}
               onPress={() => router.push('/sky-card')}
@@ -477,7 +485,7 @@ export default function SkyScreen() {
           <View>
             <IconButton
               icon={GearIcon}
-              label={backupNudge ? 'Settings. Time to back up your sky' : 'Settings'}
+              label={backupNudge ? t('sky.settingsBackupNudge') : t('settings.title')}
               tone="mist"
               onPress={() => router.push('/settings')}
             />
@@ -515,14 +523,14 @@ export default function SkyScreen() {
         {book ? <InHand book={book} pace={pace} /> : <NoBook />}
         <Pressable
           accessibilityRole="button"
-          accessibilityHint="Opens the Moon Log"
+          accessibilityHint={t('sky.opensMoonLog')}
           haptic={false}
           onPress={() => {
             setSheet(false);
             router.push('/moonlog');
           }}
           style={styles.week}>
-          <Text variant="label">This week</Text>
+          <Text variant="label">{t('sky.thisWeek')}</Text>
           <WeekStrip week={week} today={today} />
           <Text variant="caption">{weekMessage(week)}</Text>
         </Pressable>
@@ -532,24 +540,22 @@ export default function SkyScreen() {
   );
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${n === 1 ? word : `${word}s`}`;
-}
-
 function chartSummary(chart: StarChart | null): string {
-  if (!chart) return 'Your sky';
+  if (!chart) return t('sky.title');
+  const sep = t('common.listSeparator');
   const done = chart.constellations.filter((c) => c.complete);
-  const parts = [`Your sky: ${plural(chart.booksFinished, 'book')} read`];
-  if (done.length) parts.push(`complete constellations: ${done.map((c) => c.title).join(', ')}`);
+  const parts: string[] = [t('sky.a11ySummary', { books: t('sky.booksRead', { count: chart.booksFinished }) })];
+  if (done.length) parts.push(t('sky.a11yComplete', { names: done.map((c) => c.title).join(sep) }));
   const going = chart.constellations.filter((c) => !c.complete);
-  if (going.length) parts.push(...going.map((c) => `${c.title}, ${c.finished} of ${c.total} stars`));
+  if (going.length)
+    parts.push(...going.map((c) => t('sky.a11yGoing', { name: c.title, done: c.finished, count: c.total })));
   return parts.join('. ');
 }
 
 function finishedLabel(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
-  return `finished ${d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`;
+  return t('sky.finishedWhen', { when: formatMonthYear(d.getFullYear(), d.getMonth()) });
 }
 
 /**
@@ -571,10 +577,11 @@ function ConstellationGlance({
   tilt: Tilt;
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const star = picked ? c.stars.find((s) => (s.bookId ?? `entry:${s.title}`) === picked) : null;
   const caption = c.complete
-    ? [`All ${c.total} stars lit`, finishedLabel(c.completedAt)].filter(Boolean).join(', ')
-    : `${c.finished} of ${c.total} stars lit. ${nextStar(c)}`;
+    ? [t('sky.allLit', { count: c.total }), finishedLabel(c.completedAt)].filter(Boolean).join(t('common.listSeparator'))
+    : [t('sky.someLit', { done: c.finished, count: c.total }), nextStar(c)].filter(Boolean).join(' ');
   return (
     <Rise>
       <Glass tilt={tilt} style={styles.glassPad}>
@@ -587,13 +594,13 @@ function ConstellationGlance({
               {star ? starCaption(star) : caption}
             </Text>
           </View>
-          <IconButton icon={XIcon} label="Back to the sky" tone="mist" size={20} onPress={onClose} />
+          <IconButton icon={XIcon} label={t('sky.backToSky')} tone="mist" size={20} onPress={onClose} />
         </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
-          accessibilityLabel={`Books in ${c.title}`}>
+          accessibilityLabel={t('sky.booksIn', { name: c.title })}>
           {c.stars.map((s, i) => {
             const id = s.bookId ?? `entry:${s.title}`;
             const on = id === picked;
@@ -602,7 +609,7 @@ function ConstellationGlance({
                 key={`${id}${i}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
-                accessibilityLabel={`${s.title}, ${starStatus(s)}`}
+                accessibilityLabel={`${s.title}${t('common.listSeparator')}${starStatus(s)}`}
                 onPress={() => onPick(on ? null : id)}
                 style={[styles.chip, { borderColor: on ? colors.aurora : 'rgba(234, 219, 193, 0.14)' }]}>
                 <StarBead s={s} />
@@ -621,24 +628,24 @@ function ConstellationGlance({
           {star?.bookId ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Open ${star.title}`}
+              accessibilityLabel={t('sky.openNamed', { name: star.title })}
               onPress={() => {
                 onClose();
                 router.push({ pathname: '/book/[id]', params: { id: star.bookId! } });
               }}
               style={[styles.open, { borderColor: colors.starlight }]}>
-              <Text variant="button">Open book</Text>
+              <Text variant="button">{t('sky.openBook')}</Text>
             </Pressable>
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Open ${c.title}`}
+            accessibilityLabel={t('sky.openNamed', { name: c.title })}
             onPress={() => {
               onClose();
               router.push({ pathname: '/paths/[id]', params: { id: c.pathId } });
             }}
             style={[styles.open, { borderColor: star ? 'rgba(234, 219, 193, 0.3)' : colors.starlight }]}>
-            <Text variant="button">Open path</Text>
+            <Text variant="button">{t('sky.openPath')}</Text>
           </Pressable>
         </View>
       </Glass>
@@ -670,7 +677,7 @@ function StarBead({ s }: { s: ChartStar }) {
 
 function nextStar(c: ChartConstellation): string {
   const next = c.stars.find((s) => s.state !== 'finished');
-  return next ? `Next: ${next.title}.` : '';
+  return next ? t('sky.next', { title: next.title }) : '';
 }
 
 function starStatus(star: ChartStar): string {
@@ -678,21 +685,22 @@ function starStatus(star: ChartStar): string {
     (star.state === 'finished'
       ? finishedLabel(star.finishedAt)
       : star.state === 'reading'
-        ? `${Math.round(star.fill * 100)}% read`
+        ? t('sky.percentRead', { percent: Math.round(star.fill * 100) })
         : star.state === 'shelf'
-          ? 'on your shelf'
-          : 'not on your shelf yet') ?? 'read'
+          ? t('sky.onShelf')
+          : t('sky.notOnShelf')) ?? t('sky.read')
   );
 }
 
 function starCaption(star: ChartStar): string {
-  return [star.title, star.author, starStatus(star)].filter(Boolean).join(', ');
+  return [star.title, star.author, starStatus(star)].filter(Boolean).join(t('common.listSeparator'));
 }
 
 /** A chosen lone star. */
 function StarGlance({ star, onClose, tilt }: { star: ChartStar; onClose: () => void; tilt: Tilt }) {
   const { colors } = useTheme();
-  const caption = [star.author, starStatus(star)].filter(Boolean).join(', ');
+  const { t } = useTranslation();
+  const caption = [star.author, starStatus(star)].filter(Boolean).join(t('common.listSeparator'));
   return (
     <Rise>
       <Glass tilt={tilt} style={[styles.glassPad, styles.glanceRow]}>
@@ -707,13 +715,13 @@ function StarGlance({ star, onClose, tilt }: { star: ChartStar; onClose: () => v
         {star.bookId ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Open ${star.title}`}
+            accessibilityLabel={t('sky.openNamed', { name: star.title })}
             onPress={() => {
               onClose();
               router.push({ pathname: '/book/[id]', params: { id: star.bookId! } });
             }}
             style={[styles.open, { borderColor: colors.starlight }]}>
-            <Text variant="button">Open book</Text>
+            <Text variant="button">{t('sky.openBook')}</Text>
           </Pressable>
         ) : null}
       </Glass>
@@ -724,6 +732,7 @@ function StarGlance({ star, onClose, tilt }: { star: ChartStar; onClose: () => v
 /** The book in hand, resting on the clouds: its star, title, chapter, and the lamp. */
 function BookGlance({ book, onOpen }: { book: Book; onOpen: () => void }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const progress = { ...book, finished: book.status === 'finished' };
   const classic = book.format === 'classic' ? findClassic(book.title, book.author) : null;
   const swipe = usePanGesture({
@@ -740,7 +749,7 @@ function BookGlance({ book, onOpen }: { book: Book; onOpen: () => void }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${book.title}. ${bookCaption(book) ?? ''}`}
-          accessibilityHint="Shows tonight: the lamp, logging pages and this week"
+          accessibilityHint={t('sky.bookGlanceHint')}
           haptic={false}
           onPress={onOpen}
           style={styles.glanceBook}>
@@ -759,7 +768,7 @@ function BookGlance({ book, onOpen }: { book: Book; onOpen: () => void }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={classic ? 'Read it here' : 'Light the lamp'}
+          accessibilityLabel={classic ? t('sky.readHere') : t('sky.lightLamp')}
           onPress={() =>
             classic
               ? router.push({ pathname: '/classics/[id]', params: { id: classic.id } })
@@ -775,17 +784,18 @@ function BookGlance({ book, onOpen }: { book: Book; onOpen: () => void }) {
 
 function NoBookGlance() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <View style={styles.glanceRow}>
       <View style={styles.glanceBook}>
-        <BookStar size={56} brightness={0} beads={12} lit={0} accessibilityLabel="An unlit star" />
+        <BookStar size={56} brightness={0} beads={12} lit={0} accessibilityLabel={t('sky.unlitStar')} />
         <View style={styles.inHandText}>
-          <Text variant="heading">Which book is in your hands?</Text>
+          <Text variant="heading">{t('sky.whichBook')}</Text>
         </View>
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Scan its barcode"
+        accessibilityLabel={t('sky.scanItsBarcode')}
         onPress={() => router.push('/barcode')}
         style={[styles.lamp, { backgroundColor: colors.starlight }]}>
         <BarcodeIcon size={24} weight="regular" color={colors.onStarlight} />
@@ -805,6 +815,7 @@ function TonightSheet({
   children: ReactNode;
 }) {
   const { colors, reduceMotion } = useTheme();
+  const { t: translate } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const t = useSharedValue(0);
@@ -831,7 +842,7 @@ function TonightSheet({
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#07071A' }, dim]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={translate('common.close')}
           haptic={false}
           onPress={onClose}
           style={styles.fill}
@@ -859,11 +870,12 @@ function TonightSheet({
 
 /** The book being read: its star, where the reader is, and the two ways to count tonight. */
 function InHand({ book, pace }: { book: Book; pace: Pace }) {
+  const { t } = useTranslation();
   const progress = { ...book, finished: book.status === 'finished' };
   const lit = litBeads(progress);
   const beads = ringSize(book);
   const left = book.pageCount ? Math.max(0, book.pageCount - book.currentPage) : null;
-  const toGo = book.currentPage ? finishLine(left, pace.pagesPerWeek) : null;
+  const toGo = book.currentPage ? finishLine(left, pace.pagesPerWeek, { short: true }) : null;
   // A free classic is read in the app, so its first button opens the reader.
   const classic = book.format === 'classic' ? findClassic(book.title, book.author) : null;
 
@@ -871,8 +883,8 @@ function InHand({ book, pace }: { book: Book; pace: Pace }) {
     <View style={styles.block}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${book.title}. ${bookCaption(book)}.`}
-        accessibilityHint="Opens the book"
+        accessibilityLabel={`${book.title}. ${bookCaption(book) ?? ''}`}
+        accessibilityHint={t('sky.opensBook')}
         haptic={false}
         onPress={() => router.push({ pathname: '/book/[id]', params: { id: book.id } })}
         style={styles.inHand}>
@@ -883,22 +895,20 @@ function InHand({ book, pace }: { book: Book; pace: Pace }) {
           lit={lit}
         />
         <View style={styles.inHandText}>
-          <Text variant="label">In your hands</Text>
+          <Text variant="label">{t('sky.inYourHands')}</Text>
           <Text variant="heading" numberOfLines={2}>
             {book.title}
           </Text>
           <Text variant="caption">
-            {[bookCaption(book), toGo ? lowerFirst(toGo.replace(' at your pace', '')) : null]
-              .filter(Boolean)
-              .join(', ')}
+            {[bookCaption(book), toGo].filter(Boolean).join(t('common.listSeparator'))}
           </Text>
         </View>
       </Pressable>
       <View style={styles.actions}>
         <View style={styles.action}>
           <Button
-            label={classic ? 'Read it here' : 'Light the lamp'}
-            accessibilityHint={classic ? 'Opens the book in the reader' : "Times tonight's reading"}
+            label={classic ? t('sky.readHere') : t('sky.lightLamp')}
+            accessibilityHint={classic ? t('sky.readHereHint') : t('sky.lightLampHint')}
             onPress={() =>
               classic
                 ? router.push({ pathname: '/classics/[id]', params: { id: classic.id } })
@@ -909,8 +919,8 @@ function InHand({ book, pace }: { book: Book; pace: Pace }) {
         <View style={styles.action}>
           <Button
             kind="quiet"
-            label="Log pages"
-            accessibilityHint="For reading you have already done"
+            label={t('sky.logPages')}
+            accessibilityHint={t('sky.logPagesHint')}
             onPress={() => router.push({ pathname: '/log', params: { bookId: book.id } })}
           />
         </View>
@@ -919,26 +929,23 @@ function InHand({ book, pace }: { book: Book; pace: Pace }) {
   );
 }
 
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
 function NoBook() {
+  const { t } = useTranslation();
   return (
     <View style={styles.block}>
       <View style={styles.inHand}>
-        <BookStar size={84} brightness={0} beads={12} lit={0} accessibilityLabel="An unlit star" />
+        <BookStar size={84} brightness={0} beads={12} lit={0} accessibilityLabel={t('sky.unlitStar')} />
         <View style={styles.inHandText}>
-          <Text variant="heading">Which book is in your hands?</Text>
-          <Text variant="caption">Scan its barcode and its star joins your sky.</Text>
+          <Text variant="heading">{t('sky.whichBook')}</Text>
+          <Text variant="caption">{t('sky.whichBookLine')}</Text>
         </View>
       </View>
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button label="Scan barcode" onPress={() => router.push('/barcode')} />
+          <Button label={t('sky.scanBarcode')} onPress={() => router.push('/barcode')} />
         </View>
         <View style={styles.action}>
-          <Button kind="quiet" label="Search by title" onPress={() => router.push('/search')} />
+          <Button kind="quiet" label={t('sky.searchByTitle')} onPress={() => router.push('/search')} />
         </View>
       </View>
     </View>
@@ -952,17 +959,18 @@ function PathGlance({
   path: NonNullable<ReturnType<typeof useTonightsPath>>;
   shelf: Book[];
 }) {
+  const { t } = useTranslation();
   const [width, setWidth] = useState(0);
   const progress = pathProgress(path.books, shelf);
   const pct = Math.floor(progress.fraction * 100);
   const caption = progress.complete
-    ? `All ${progress.total} stars lit`
-    : `${progress.finished} of ${progress.total} stars lit, ${pct}% of the way`;
+    ? t('sky.allLit', { count: progress.total })
+    : t('sky.someLitWay', { done: progress.finished, count: progress.total, percent: pct });
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${path.title}. ${caption}.`}
-      accessibilityHint="Opens the path"
+      accessibilityHint={t('sky.opensPath')}
       haptic={false}
       onPress={() => router.push({ pathname: '/paths/[id]', params: { id: path.id } })}
       style={styles.path}>

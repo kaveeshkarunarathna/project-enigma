@@ -32,13 +32,15 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 26 | The whole sky in 3D: turn it by hand, constellations at real depth, fly to a constellation | Done |
 | 27 | The share card shows the Sky: constellations with room between them, on deep space | Done |
 | 28 | Stellibria Plus: freemium with lifetime, yearly (7-day trial) or monthly, a tip jar, restore purchases, all through the store with no account | Done (needs Play Console products to sell for real) |
-| 29 | Colours of the night (Plus): Aurora, Rose dusk and Deep ocean for the Sky and the night screens; Indigo, Night and Dawn stay free | Done |
-| 30 | Share-card styles (Plus): Gold foil and Star chart; the Night card stays free and takes your colour of the night | Done |
-| 31 | Alternate app icons (Plus): Aurora, Rose dusk, Deep ocean and Gold on the home screen | Done (needs a new build) |
-| 32 | A gentle Plus note at a milestone: under a finished book, from the second, at most once in 30 days, never for Plus readers | Done |
+| 29 | Five languages: English, Spanish, Brazilian Portuguese, French, German; matches the phone or pick in Settings | Done (translations need native review) |
+| 30 | Colours of the night (Plus): Aurora, Rose dusk and Deep ocean for the Sky and the night screens; Indigo, Night and Dawn stay free | Done |
+| 31 | Share-card styles (Plus): Gold foil and Star chart; the Night card stays free and takes your colour of the night | Done |
+| 32 | Alternate app icons (Plus): Aurora, Rose dusk, Deep ocean and Gold on the home screen | Done (needs a new build) |
+| 33 | A gentle Plus note at a milestone: under a finished book, from the second, at most once in 30 days, never for Plus readers | Done |
 
 ## Later
 
 - Optional automatic cloud backup (the file backup in phase 14 covers phone changes for now)
 - Home screen widget with tonight's moon
 - iOS App Store release
+- Translate the curated writing (reflection questions, path notes); more languages, right-to-left support

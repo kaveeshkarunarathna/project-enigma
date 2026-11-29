@@ -15,6 +15,7 @@ import { logSession } from '@/data/sessions';
 import { addDays, nightKey, parseNightKey } from '@/domain/time';
 import { BookPicker } from '@/features/journal/BookPicker';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60, 90] as const;
 
@@ -24,6 +25,7 @@ const MINUTES = [5, 10, 15, 20, 30, 45, 60, 90] as const;
  * timed session.
  */
 export default function LogScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const params = useLocalSearchParams<{ bookId?: string }>();
   const [bookId, setBookId] = useState<string | null>(params.bookId || null);
@@ -71,7 +73,7 @@ export default function LogScreen() {
         await setBookStatus(db, book.id, 'finished');
         router.replace({ pathname: '/ignite', params: { bookId: book.id } });
       } else {
-        whisper(when === 'tonight' ? "Tonight's star is in your sky" : "Last night's star is in your sky");
+        whisper(when === 'tonight' ? t('lamp.starInSky') : t('log.lastNightStar'));
         router.back();
       }
     } finally {
@@ -80,22 +82,22 @@ export default function LogScreen() {
   }
 
   return (
-    <Screen back title="Log reading">
+    <Screen back title={t('log.title')}>
       <View style={styles.field}>
-        <Text variant="label">Book</Text>
+        <Text variant="label">{t('log.book')}</Text>
         <BookPicker value={bookId} onChange={setBookId} />
       </View>
 
       <View style={styles.field}>
-        <Text variant="label">When</Text>
+        <Text variant="label">{t('log.when')}</Text>
         <View style={styles.chips} accessibilityRole="radiogroup">
-          <Chip label="Tonight" selected={when === 'tonight'} onPress={() => setWhen('tonight')} />
-          <Chip label="Last night" selected={when === 'last'} onPress={() => setWhen('last')} />
+          <Chip label={t('log.tonight')} selected={when === 'tonight'} onPress={() => setWhen('tonight')} />
+          <Chip label={t('log.lastNight')} selected={when === 'last'} onPress={() => setWhen('last')} />
         </View>
       </View>
 
       <View style={styles.field}>
-        <Text variant="label">About how long</Text>
+        <Text variant="label">{t('log.howLong')}</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -104,8 +106,8 @@ export default function LogScreen() {
           {MINUTES.map((m) => (
             <Chip
               key={m}
-              label={`${m} min`}
-              accessibilityLabel={`${m} minutes`}
+              label={t('moons.goalChip', { count: m })}
+              accessibilityLabel={t('sessions.minutes', { count: m })}
               selected={minutes === m}
               onPress={() => setMinutes(m)}
             />
@@ -117,13 +119,15 @@ export default function LogScreen() {
 
       <View style={styles.action}>
         <Button
-          label="Save to the sky"
+          label={t('log.save')}
           onPress={save}
           disabled={!canSave}
           accessibilityHint={
             minutes
-              ? `Saves ${minutes} minutes${pages ? ` and ${pages} ${pages === 1 ? 'page' : 'pages'}` : ''}`
-              : 'Choose about how long you read first'
+              ? pages
+                ? t('log.savesWithPages', { minutes: t('sessions.minutes', { count: minutes }), count: pages })
+                : t('log.saves', { minutes: t('sessions.minutes', { count: minutes }) })
+              : t('log.chooseFirst')
           }
         />
       </View>

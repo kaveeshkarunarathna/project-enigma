@@ -1,10 +1,10 @@
-# Phase 30: Share-card styles (Plus)
+# Phase 31: Share-card styles (Plus)
 
 **Status:** shipped.
 
 The sky card (phases 18 and 27) has two new looks for Plus readers. The
 **Night** card stays free, and now takes the reader's colour of the night
-([phase 29](29-sky-colours.md)).
+([phase 30](30-sky-colours.md)).
 
 ![Night, Gold foil and Star chart, and a square Gold foil card with titles](img/30-card-styles.png)
 
@@ -32,7 +32,7 @@ Never journal words or quotes.
 - **`src/domain/cardStyles.ts`**: each style as a `CardLook` (ground, how
   much of the deep-space image shows, ink, muted labels, line colour or
   `'foil'`, star colours, glow, frame), the foil gradient stops, the words
-  in `CARD_STYLE_COPY` (one place to translate), and `canShareStyle`.
+  in `CARD_STYLE_COPY` (translated in `src/i18n/locales/`), and `canShareStyle`.
 - **`src/features/share/SkyCard.tsx`**: draws from the look instead of the
   fixed night palette. The foil gradient is an SVG gradient across the
   whole card, so the "light" moves along each line.

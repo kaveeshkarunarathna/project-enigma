@@ -26,6 +26,7 @@ import { bookCompletion } from '@/domain/progress';
 import { EntryItem } from '@/features/journal/EntryItem';
 import { SessionRow } from '@/features/sessions/SessionRow';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 function toCount(text: string): number | null {
   const n = parseInt(text.replace(/\D/g, ''), 10);
@@ -33,6 +34,7 @@ function toCount(text: string): number | null {
 }
 
 export default function BookScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const { data: book, loading } = useLiveQuery(() => getBook(db, id), ['books'], [id]);
@@ -42,9 +44,9 @@ export default function BookScreen() {
 
   if (!book) {
     return (
-      <Screen back title="Book">
+      <Screen back title={t('book.title')}>
         {!loading ? (
-          <EmptyState heading="This book is no longer on your shelf" body="It may have been removed." />
+          <EmptyState heading={t('book.goneHeading')} body={t('book.goneBody')} />
         ) : null}
       </Screen>
     );
@@ -66,9 +68,9 @@ export default function BookScreen() {
         <View style={styles.heroText}>
           {bookCaption(book) ? <Text variant="label">{bookCaption(book)}</Text> : null}
           <View style={styles.stats}>
-            <Stat value={Math.round(bookCompletion(progress) * 100)} label="% read" />
-            <Stat value={nights} label={nights === 1 ? 'night' : 'nights'} />
-            <Stat value={minutes} label="min" />
+            <Stat value={Math.round(bookCompletion(progress) * 100)} label={t('book.percentRead')} />
+            <Stat value={nights} label={t('card.nights', { count: nights })} />
+            <Stat value={minutes} label={t('book.min')} />
           </View>
         </View>
       </View>
@@ -79,12 +81,12 @@ export default function BookScreen() {
 
       <BookJournal book={book} />
 
-      <Section title="This book">
+      <Section title={t('book.thisBook')}>
         <View style={styles.links}>
           {book.format !== 'classic' ? (
             // Classics read in the app track their chapters on their own.
             <TextLink
-              label={editing ? 'Close progress' : 'Edit pages and chapters'}
+              label={editing ? t('book.closeProgress') : t('book.editProgress')}
               onPress={() => setEditing((e) => !e)}
             />
           ) : null}
@@ -94,13 +96,13 @@ export default function BookScreen() {
               book={book}
             />
           ) : null}
-          <TextLink label={more ? 'Fewer options' : 'More options'} onPress={() => setMore((m) => !m)} />
+          <TextLink label={more ? t('book.fewerOptions') : t('book.moreOptions')} onPress={() => setMore((m) => !m)} />
         </View>
         {more ? (
         <View style={styles.links}>
           {book.status !== 'want' && book.status !== 'finished' ? (
             <TextLink
-              label="Mark as finished"
+              label={t('book.markFinished')}
               onPress={async () => {
                 await setBookStatus(db, book.id, 'finished');
                 router.push({ pathname: '/ignite', params: { bookId: book.id } });
@@ -108,24 +110,24 @@ export default function BookScreen() {
             />
           ) : null}
           {book.status === 'reading' ? (
-            <TextLink label="Rest this book for now" onPress={() => setBookStatus(db, book.id, 'paused')} />
+            <TextLink label={t('book.rest')} onPress={() => setBookStatus(db, book.id, 'paused')} />
           ) : null}
           {book.status === 'finished' ? (
-            <TextLink label="Read it again" onPress={() => setBookStatus(db, book.id, 'reading')} />
+            <TextLink label={t('book.readAgain')} onPress={() => setBookStatus(db, book.id, 'reading')} />
           ) : null}
           {book.status !== 'want' ? (
-            <TextLink label="Move to want to read" onPress={() => setBookStatus(db, book.id, 'want')} />
+            <TextLink label={t('book.moveToWant')} onPress={() => setBookStatus(db, book.id, 'want')} />
           ) : null}
           <TextLink
-            label="Remove from shelf"
+            label={t('book.remove')}
             onPress={() =>
               Alert.alert(
-                'Remove this book?',
-                'Its reading sessions stay in your Moon Log. Journal entries keep their words.',
+                t('book.removeTitle'),
+                t('book.removeBody'),
                 [
-                  { text: 'Keep it', style: 'cancel' },
+                  { text: t('book.keepIt'), style: 'cancel' },
                   {
-                    text: 'Remove',
+                    text: t('book.removeConfirm'),
                     style: 'destructive',
                     onPress: async () => {
                       await deleteBook(db, book.id);
@@ -147,6 +149,7 @@ const JOURNAL_ROWS = 3;
 
 /** What the reader kept from this book: quotes first-class, plus one-tap ways to add more. */
 function BookJournal({ book }: { book: Book }) {
+  const { t } = useTranslation();
   const db = useDb();
   const [all, setAll] = useState(false);
   const { data: entries } = useLiveQuery(() => listEntries(db, { bookId: book.id }), ['journal'], [book.id]);
@@ -154,15 +157,15 @@ function BookJournal({ book }: { book: Book }) {
   const shown = all ? list : list.slice(0, JOURNAL_ROWS);
   return (
     <Section
-      title="Your journal">
+      title={t('book.yourJournal')}>
       <View style={styles.journalLinks}>
         <TextLink
-          label="Scan a quote"
+          label={t('journal.scanQuote')}
           tone="aurora"
           onPress={() => router.push({ pathname: '/scan', params: { auto: '1', bookId: book.id } })}
         />
         <TextLink
-          label="Write a note"
+          label={t('book.writeNote')}
           onPress={() =>
             router.push({ pathname: '/journal/write', params: { kind: 'note', bookId: book.id } })
           }
@@ -175,7 +178,7 @@ function BookJournal({ book }: { book: Book }) {
         </View>
       ))}
       {!all && list.length > JOURNAL_ROWS ? (
-        <TextLink label={`Show all ${list.length}`} onPress={() => setAll(true)} />
+        <TextLink label={t('book.showAll', { count: list.length })} onPress={() => setAll(true)} />
       ) : null}
     </Section>
   );
@@ -185,6 +188,7 @@ const HISTORY_ROWS = 3;
 
 /** Every session with this book: its pages over time, then the sittings, newest first. */
 function History({ book, sessions }: { book: Book; sessions: Session[] }) {
+  const { t } = useTranslation();
   const [width, setWidth] = useState(0);
   const [all, setAll] = useState(false);
   const series = pageSeries([...sessions].reverse());
@@ -192,7 +196,7 @@ function History({ book, sessions }: { book: Book; sessions: Session[] }) {
   const first = series[0];
   const last = series[series.length - 1];
   return (
-    <Section title="Recent nights">
+    <Section title={t('book.recentNights')}>
       {series.length >= 2 ? (
         <View style={styles.trail} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
           {width ? (
@@ -201,7 +205,12 @@ function History({ book, sessions }: { book: Book; sessions: Session[] }) {
               total={book.pageCount}
               width={width}
               height={88}
-              accessibilityLabel={`Pages over time: page ${first.page} on ${nightTitle(first.night)}, page ${last.page} on ${nightTitle(last.night)}.`}
+              accessibilityLabel={t('book.trailA11y', {
+                fromPage: first.page,
+                fromNight: nightTitle(first.night),
+                toPage: last.page,
+                toNight: nightTitle(last.night),
+              })}
             />
           ) : null}
           <View style={styles.trailEnds}>
@@ -217,13 +226,14 @@ function History({ book, sessions }: { book: Book; sessions: Session[] }) {
         </View>
       ))}
       {!all && sessions.length > HISTORY_ROWS ? (
-        <TextLink label={`Show all ${sessions.length}`} onPress={() => setAll(true)} />
+        <TextLink label={t('book.showAll', { count: sessions.length })} onPress={() => setAll(true)} />
       ) : null}
     </Section>
   );
 }
 
 function PrimaryAction({ book }: { book: Book }) {
+  const { t } = useTranslation();
   const db = useDb();
   const { data: text } = useLiveQuery(() => getClassicTextForBook(db, book.id), ['classics'], [book.id]);
   const classic = book.format === 'classic' ? findClassic(book.title, book.author) : null;
@@ -235,12 +245,12 @@ function PrimaryAction({ book }: { book: Book }) {
         <Button
           label={
             book.status === 'finished'
-              ? 'Open the book'
+              ? t('book.openTheBook')
               : text?.chaptersRead
-                ? 'Keep reading'
-                : 'Start reading'
+                ? t('book.keepReading')
+                : t('book.startReading')
           }
-          accessibilityHint="Opens the book in the reader"
+          accessibilityHint={t('sky.readHereHint')}
           onPress={() => router.push({ pathname: '/classics/[id]', params: { id: classicId } })}
         />
       </View>
@@ -251,16 +261,16 @@ function PrimaryAction({ book }: { book: Book }) {
     <View style={styles.actions}>
       <View style={styles.action}>
         <Button
-          label="Light the lamp"
-          accessibilityHint="Opens the reading lamp for this book"
+          label={t('sky.lightLamp')}
+          accessibilityHint={t('book.lampHint')}
           onPress={() => router.push({ pathname: '/lamp', params: { bookId: book.id } })}
         />
       </View>
       <View style={styles.action}>
         <Button
           kind="quiet"
-          label="Log pages"
-          accessibilityHint="For reading you have already done"
+          label={t('sky.logPages')}
+          accessibilityHint={t('sky.logPagesHint')}
           onPress={() => router.push({ pathname: '/log', params: { bookId: book.id } })}
         />
       </View>
@@ -269,6 +279,7 @@ function PrimaryAction({ book }: { book: Book }) {
 }
 
 function ProgressEditor({ book }: { book: Book }) {
+  const { t } = useTranslation();
   const db = useDb();
   const [page, setPage] = useState(String(book.currentPage || ''));
   const [pages, setPages] = useState(String(book.pageCount ?? ''));
@@ -294,11 +305,11 @@ function ProgressEditor({ book }: { book: Book }) {
   };
 
   return (
-    <Section title="Where you are">
+    <Section title={t('book.whereYouAre')}>
       <View style={styles.grid}>
         <View style={styles.cell}>
           <TextField
-            label="Current page"
+            label={t('book.currentPage')}
             value={page}
             onChangeText={edit(setPage)}
             keyboardType="number-pad"
@@ -306,7 +317,7 @@ function ProgressEditor({ book }: { book: Book }) {
         </View>
         <View style={styles.cell}>
           <TextField
-            label="Total pages"
+            label={t('book.totalPages')}
             value={pages}
             onChangeText={edit(setPages)}
             keyboardType="number-pad"
@@ -314,7 +325,7 @@ function ProgressEditor({ book }: { book: Book }) {
         </View>
         <View style={styles.cell}>
           <TextField
-            label="Chapters done"
+            label={t('book.chaptersDone')}
             value={done}
             onChangeText={edit(setDone)}
             keyboardType="number-pad"
@@ -322,7 +333,7 @@ function ProgressEditor({ book }: { book: Book }) {
         </View>
         <View style={styles.cell}>
           <TextField
-            label="Total chapters"
+            label={t('book.totalChapters')}
             value={chapters}
             onChangeText={edit(setChapters)}
             keyboardType="number-pad"
@@ -330,7 +341,7 @@ function ProgressEditor({ book }: { book: Book }) {
         </View>
       </View>
       <View style={styles.saveRow}>
-        <Button kind="quiet" label={saved ? 'Saved' : 'Save progress'} onPress={save} disabled={saved} />
+        <Button kind="quiet" label={saved ? t('book.saved') : t('book.saveProgress')} onPress={save} disabled={saved} />
       </View>
     </Section>
   );

@@ -7,6 +7,7 @@
  */
 
 import { pagesFromPagination } from '@/domain/isbn';
+import { t } from '@/i18n';
 
 export const OPEN_LIBRARY = 'https://openlibrary.org';
 const USER_AGENT = 'Stellibria/0.1 (reading companion app)';
@@ -96,13 +97,13 @@ export async function searchCatalog(
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
       signal: timeout.signal,
     });
-    if (!res.ok) throw new CatalogError('The library catalog is resting. Try again in a moment.', 'server');
+    if (!res.ok) throw new CatalogError(t('catalog.resting'), 'server');
     return parseSearch(await res.json());
   } catch (e) {
     if (e instanceof CatalogError) throw e;
     if (opts.signal?.aborted) throw e;
-    if (timeout.signal.aborted) throw new CatalogError('The catalog took too long to answer.', 'timeout');
-    throw new CatalogError('No connection. You can still add the book by hand.', 'offline');
+    if (timeout.signal.aborted) throw new CatalogError(t('catalog.timeout'), 'timeout');
+    throw new CatalogError(t('catalog.offline'), 'offline');
   } finally {
     clearTimeout(timer);
     opts.signal?.removeEventListener('abort', onAbort);
@@ -181,13 +182,13 @@ export async function lookupIsbn(
     ]);
     if (editionRes.status === 404) return null;
     if (!editionRes.ok)
-      throw new CatalogError('The library catalog is resting. Try again in a moment.', 'server');
+      throw new CatalogError(t('catalog.resting'), 'server');
     const search = searchRes?.ok ? await searchRes.json().catch(() => null) : null;
     return parseEdition(isbn, await editionRes.json(), search);
   } catch (e) {
     if (e instanceof CatalogError) throw e;
-    if (timeout.signal.aborted) throw new CatalogError('The catalog took too long to answer.', 'timeout');
-    throw new CatalogError('No connection. You can still add the book by hand.', 'offline');
+    if (timeout.signal.aborted) throw new CatalogError(t('catalog.timeout'), 'timeout');
+    throw new CatalogError(t('catalog.offline'), 'offline');
   } finally {
     clearTimeout(timer);
   }

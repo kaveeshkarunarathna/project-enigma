@@ -20,6 +20,7 @@ import { CatalogError, coverUrl, searchCatalog, type CatalogBook } from '@/servi
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { useFreeLimits } from '@/features/purchases/supporter';
+import { useTranslation } from 'react-i18next';
 
 type SearchState =
   | { kind: 'idle' }
@@ -32,6 +33,7 @@ type SearchState =
  * With `?pathId=...` the chosen book is added to that reader-made path instead.
  */
 export default function SearchScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { roomForBook } = useFreeLimits();
   const { colors } = useTheme();
@@ -55,7 +57,7 @@ export default function SearchScreen() {
           if (controller.signal.aborted) return;
           setState({
             kind: 'error',
-            message: e instanceof CatalogError ? e.message : 'Something went wrong.',
+            message: e instanceof CatalogError ? e.message : t('search.wentWrong'),
           });
         });
     }, 400);
@@ -63,7 +65,7 @@ export default function SearchScreen() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, t]);
 
   async function choose(book: CatalogBook, status: BookStatus) {
     if (busy) return;
@@ -97,22 +99,22 @@ export default function SearchScreen() {
   return (
     <Screen
       back
-      title={pathId ? 'Add to your path' : 'Find a book'}
-      caption="Titles, authors and covers come from the Open Library catalog."
+      title={pathId ? t('search.titlePath') : t('shelf.findBook')}
+      caption={t('search.caption')}
       accessory={
         !pathId ? (
-          <IconButton icon={BarcodeIcon} label="Scan the barcode" onPress={() => router.push('/barcode')} />
+          <IconButton icon={BarcodeIcon} label={t('barcode.title')} onPress={() => router.push('/barcode')} />
         ) : undefined
       }>
       <TextField
         value={query}
-        onChangeText={(t) => {
-          setQuery(t);
+        onChangeText={(text) => {
+          setQuery(text);
           setSelected(null);
-          if (t.trim().length < 2) setState({ kind: 'idle' });
+          if (text.trim().length < 2) setState({ kind: 'idle' });
         }}
-        placeholder="Title or author"
-        accessibilityLabel="Search for a book by title or author"
+        placeholder={t('search.placeholder')}
+        accessibilityLabel={t('search.a11y')}
         autoFocus
         autoCorrect={false}
         returnKeyType="search"
@@ -120,11 +122,11 @@ export default function SearchScreen() {
       />
 
       {showResults && state.kind === 'loading' ? (
-        <ActivityIndicator color={colors.mist} accessibilityLabel="Searching" />
+        <ActivityIndicator color={colors.mist} accessibilityLabel={t('search.searching')} />
       ) : null}
       {showResults && state.kind === 'error' ? <Text tone="mist">{state.message}</Text> : null}
       {showResults && state.kind === 'done' && !results.length ? (
-        <Text tone="mist">Nothing found. Try fewer words, or add the book by hand.</Text>
+        <Text tone="mist">{t('search.nothing')}</Text>
       ) : null}
 
       {showResults && results.length ? (
@@ -141,12 +143,12 @@ export default function SearchScreen() {
                   coverUrl={coverUrl(b.coverId, 'M')}
                   caption={[
                     b.firstPublished ? formatYear(b.firstPublished) : null,
-                    b.pageCount ? `${b.pageCount} pages` : null,
+                    b.pageCount ? t('search.pages', { count: b.pageCount }) : null,
                   ]
                     .filter(Boolean)
-                    .join(', ')}
+                    .join(t('common.listSeparator'))}
                   onPress={() => setSelected(isOpen ? null : b.workKey)}
-                  accessibilityHint={pathId ? 'Shows the add button' : 'Shows ways to add it to your shelf'}
+                  accessibilityHint={pathId ? t('search.hintPath') : t('search.hintShelf')}
                   accessory={
                     has && !pathId ? <CheckIcon size={20} weight="light" color={colors.aurora} /> : null
                   }
@@ -154,13 +156,13 @@ export default function SearchScreen() {
                 {isOpen ? (
                   <View style={styles.choices}>
                     {pathId ? (
-                      <Button label="Add to path" onPress={() => choose(b, 'want')} disabled={busy} />
+                      <Button label={t('search.addToPath')} onPress={() => choose(b, 'want')} disabled={busy} />
                     ) : (
                       <>
-                        <Button label="Reading now" onPress={() => choose(b, 'reading')} disabled={busy} />
+                        <Button label={t('books.status_reading')} onPress={() => choose(b, 'reading')} disabled={busy} />
                         <Button
                           kind="quiet"
-                          label={has ? 'Open on shelf' : 'Want to read'}
+                          label={has ? t('search.openOnShelf') : t('books.status_want')}
                           onPress={() => choose(b, 'want')}
                           disabled={busy}
                         />
@@ -179,7 +181,7 @@ export default function SearchScreen() {
           accessibilityRole="link"
           onPress={() => router.push({ pathname: '/book/new', params: { title: query.trim() } })}
           style={styles.manual}>
-          <Text tone="aurora">Can’t find it? Add it by hand</Text>
+          <Text tone="aurora">{t('search.cantFind')}</Text>
         </Pressable>
       ) : null}
     </Screen>

@@ -1,25 +1,22 @@
-import { monthName, parseNightKey } from './time';
+import { formatClock, formatNightDate } from '@/i18n/format';
+
+import { parseNightKey } from './time';
 
 /**
  * Rules for looking back: a star in the sky opens its night, and a book's
  * sessions draw its pages over time. Pure functions, so they are tested.
  */
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
 /** "Thursday 19 November", plus the year when it is not this year. */
 export function nightTitle(night: string, now = new Date()): string {
   const d = parseNightKey(night);
-  const base = `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${monthName(d.getMonth())}`;
-  return d.getFullYear() === now.getFullYear() ? base : `${base} ${d.getFullYear()}`;
+  return formatNightDate(d, d.getFullYear() !== now.getFullYear());
 }
 
 /** "9:30 PM", from an ISO time, in the reader's own clock. */
 export function clockTime(iso: string): string {
   const d = new Date(iso);
-  const h = d.getHours();
-  const m = d.getMinutes();
-  return `${h % 12 || 12}:${m < 10 ? `0${m}` : m} ${h < 12 ? 'AM' : 'PM'}`;
+  return formatClock(d.getHours(), d.getMinutes());
 }
 
 /** The star nearest a tap, if one is close enough to mean it. */

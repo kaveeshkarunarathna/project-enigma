@@ -24,15 +24,17 @@ import { BookPicker } from '@/features/journal/BookPicker';
 import { EntryItem } from '@/features/journal/EntryItem';
 import { useJournalSearch, type MeaningStatus } from '@/features/meaning/meaning';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
-const FILTERS: { label: string; kind: EntryKind | null }[] = [
-  { label: 'All', kind: null },
-  { label: 'Reflections', kind: 'reflection' },
-  { label: 'Notes', kind: 'note' },
-  { label: 'Quotes', kind: 'quote' },
-];
+const FILTERS = [
+  { label: 'journal.filterAll', kind: null },
+  { label: 'journal.filterReflections', kind: 'reflection' },
+  { label: 'journal.filterNotes', kind: 'note' },
+  { label: 'journal.filterQuotes', kind: 'quote' },
+] as const satisfies readonly { label: string; kind: EntryKind | null }[];
 
 export default function JournalScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const [kind, setKind] = useState<EntryKind | null>(null);
   const [search, setSearch] = useState('');
@@ -54,20 +56,20 @@ export default function JournalScreen() {
   const searchingWords = !!search.trim();
   const entries = searchingWords ? hits?.map((h) => h.entry) : listed;
   const notes = new Map(
-    (searchingWords ? (hits ?? []) : []).map((h) => [h.entry.id, h.matchedBy === 'meaning' ? 'close in meaning' : null]),
+    (searchingWords ? (hits ?? []) : []).map((h) => [h.entry.id, h.matchedBy === 'meaning' ? t('journal.closeInMeaning') : null]),
   );
   const { data: any } = useLiveQuery(() => listEntries(db, { limit: 1 }), ['journal']);
   const hasAny = !!any?.length;
 
   return (
     <Screen
-      title="Journal"
+      title={t('tabs.journal')}
       accessory={
         <View style={styles.accessory}>
           {hasAny ? (
             <IconButton
               icon={searching ? XIcon : MagnifyingGlassIcon}
-              label={searching ? 'Close search' : 'Search and filter'}
+              label={searching ? t('journal.closeSearch') : t('journal.searchAndFilter')}
               onPress={() => {
                 if (searching) {
                   setSearch('');
@@ -80,12 +82,12 @@ export default function JournalScreen() {
           ) : null}
           <IconButton
             icon={ScanIcon}
-            label="Scan a quote"
+            label={t('journal.scanQuote')}
             onPress={() => router.push({ pathname: '/scan', params: { auto: '1', bookId: book?.id ?? '' } })}
           />
           <IconButton
             icon={PlusIcon}
-            label="New note or quote"
+            label={t('journal.newNote')}
             onPress={() =>
               router.push({ pathname: '/journal/write', params: { kind: 'note', bookId: book?.id } })
             }
@@ -93,14 +95,14 @@ export default function JournalScreen() {
         </View>
       }>
       <View style={styles.prompt}>
-        <Text variant="label">Tonight’s question</Text>
+        <Text variant="label">{t('journal.tonightsQuestion')}</Text>
         <Text variant="prose" style={styles.promptText}>
           {prompt.text}
         </Text>
         <Text variant="caption">{PROMPT_AUTHOR}</Text>
         <View style={styles.promptActions}>
           <Button
-            label="Write"
+            label={t('journal.write')}
             onPress={() =>
               router.push({
                 pathname: '/journal/write',
@@ -113,7 +115,7 @@ export default function JournalScreen() {
             onPress={() => setOffset((o) => o + 1)}
             style={styles.another}
             haptic={false}>
-            <Text tone="mist">Another question</Text>
+            <Text tone="mist">{t('journal.anotherQuestion')}</Text>
           </Pressable>
         </View>
       </View>
@@ -125,18 +127,18 @@ export default function JournalScreen() {
             {FILTERS.map((f) => (
               <Chip
                 key={f.label}
-                label={f.label}
+                label={t(f.label)}
                 selected={kind === f.kind}
                 onPress={() => setKind(f.kind)}
               />
             ))}
           </ScrollView>
-          <BookPicker value={filterBook} onChange={setFilterBook} noneLabel="All books" />
+          <BookPicker value={filterBook} onChange={setFilterBook} noneLabel={t('journal.allBooks')} />
           <TextField
             value={search}
             onChangeText={setSearch}
-            placeholder="Search your journal"
-            accessibilityLabel="Search your journal"
+            placeholder={t('journal.searchPlaceholder')}
+            accessibilityLabel={t('journal.searchPlaceholder')}
             autoCorrect={false}
             clearButtonMode="while-editing"
           />
@@ -146,18 +148,18 @@ export default function JournalScreen() {
 
       {!loading && !hasAny ? (
         <EmptyState
-          heading="Nothing written yet"
-          body="Answer tonight’s question, or keep a line from the page."
+          heading={t('journal.emptyHeading')}
+          body={t('journal.emptyBody')}
         />
       ) : null}
 
       {hasAny && entries && !entries.length ? (
         <Text tone="mist">
           {search
-            ? 'Nothing matches that search.'
+            ? t('journal.noMatch')
             : filterBook
-              ? 'Nothing written about this book yet.'
-              : 'Nothing here yet.'}
+              ? t('journal.nothingForBook')
+              : t('journal.nothingHere')}
         </Text>
       ) : null}
 
@@ -175,20 +177,25 @@ export default function JournalScreen() {
 
 /** One quiet line under the search box saying how it searches. */
 function MeaningLine({ status }: { status: MeaningStatus }) {
+  const { t } = useTranslation();
   switch (status.phase) {
     case 'ready':
-      return <Text variant="caption">Finds what you meant, not only the words. Read on this phone.</Text>;
+      return <Text variant="caption">{t('journal.meaningReady')}</Text>;
     case 'indexing':
       return (
-        <Text variant="caption">{`Getting to know your journal, ${status.done} of ${status.total}.`}</Text>
+        <Text variant="caption">{t('journal.meaningIndexing', { done: status.done, total: status.total })}</Text>
       );
     case 'downloading':
-      return <Text variant="caption">{`Fetching search by meaning, ${Math.round(status.progress * 100)}%.`}</Text>;
+      return (
+        <Text variant="caption">
+          {t('journal.meaningDownloading', { percent: Math.round(status.progress * 100) })}
+        </Text>
+      );
     case 'off':
     case 'error':
       return (
         <Pressable accessibilityRole="button" haptic={false} onPress={() => router.push('/settings')}>
-          <Text variant="caption">Searching by words. Search by meaning can be turned on in Settings.</Text>
+          <Text variant="caption">{t('journal.meaningOff')}</Text>
         </Pressable>
       );
     default:

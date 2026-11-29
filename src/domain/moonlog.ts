@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { clamp01 } from './progress';
 import { weekOf } from './time';
 
@@ -77,12 +78,9 @@ export function weekSummary(
 /** Gentle copy for the week strip. Never mentions what was missed. */
 export function weekMessage(summary: WeekSummary): string {
   const { fullMoons, target } = summary;
-  if (fullMoons === 0) return `Any ${target} nights this week. Start whenever you like.`;
+  if (fullMoons === 0) return t('moonlog.weekStart', { count: target });
   if (fullMoons >= target) {
-    return fullMoons === 7
-      ? 'Seven full moons. A whole week of reading.'
-      : `${fullMoons} full moons. Your week is complete.`;
+    return fullMoons === 7 ? t('moonlog.weekWhole') : t('moonlog.weekComplete', { count: fullMoons });
   }
-  const left = target - fullMoons;
-  return `${fullMoons} of ${target} full moons. ${left} more ${left === 1 ? 'night' : 'nights'} this week.`;
+  return t('moonlog.weekProgress', { done: fullMoons, target, count: target - fullMoons });
 }

@@ -1,4 +1,4 @@
-# Phase 29: Colours of the night (Plus)
+# Phase 30: Colours of the night (Plus)
 
 **Status:** shipped.
 
@@ -40,7 +40,7 @@ screens' backgrounds move.
 
 - **`src/domain/skyColours.ts`**: the colourways (dusk, night and dawn
   gradients, the nebula's four colours, the swatch), which are Plus, the
-  reader-facing names in `SKY_COLOUR_COPY` (one place to translate), and
+  reader-facing names in `SKY_COLOUR_COPY` (translated in `src/i18n/locales/`), and
   `shownSkyColour(chosen, plus)`, which falls back to Indigo without Plus.
 - **`src/domain/skyMood.ts`**: `skyMood(hours, colour)` gives the Sky's
   gradient for the time of night in that colourway, plus its nebula colours.
