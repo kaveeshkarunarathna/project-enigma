@@ -12,6 +12,7 @@ import { SuggestionRow } from '@/features/suggest/SuggestionRow';
 import { useSuggestions } from '@/features/suggest/useSuggestions';
 import { space } from '@/theme/tokens';
 import { PlusOnly } from '@/components/PlusOnly';
+import { useTranslation } from 'react-i18next';
 
 /** More books to read next, each with the reason in one line. */
 export default function SuggestionsScreenGate() {
@@ -23,15 +24,16 @@ export default function SuggestionsScreenGate() {
 }
 
 function SuggestionsScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const suggestions = useSuggestions(10);
   const meaning = useMeaning();
   const { data: dismissed } = useLiveQuery(() => dismissedSuggestions(db), ['settings']);
 
   return (
-    <Screen back title="Next stars" caption="Chosen on this phone from what you read and write.">
+    <Screen back title={t('plusFeatures.suggestionsTitle')} caption={t('suggestions.caption')}>
       {suggestions && !suggestions.length ? (
-        <Text tone="mist">Nothing new to suggest right now. Finish a book or write a little, and look again.</Text>
+        <Text tone="mist">{t('suggestions.nothing')}</Text>
       ) : null}
       <View>
         {(suggestions ?? []).map((s, i) => (
@@ -43,8 +45,8 @@ function SuggestionsScreen() {
       </View>
       <Text variant="caption" style={styles.note}>
         {meaning.phase === 'ready'
-          ? 'Suggestions listen to your finished books, your paths and the meaning of what you write in your journal. Quoted passages are never used.'
-          : 'Suggestions listen to your finished books, your paths and the words in your journal. Turn on search by meaning in Settings and they listen more closely.'}
+          ? t('suggestions.noteMeaning')
+          : t('suggestions.noteWords')}
       </Text>
       {dismissed?.length ? (
         <Pressable
@@ -52,7 +54,7 @@ function SuggestionsScreen() {
           haptic={false}
           onPress={() => clearDismissedSuggestions(db)}
           style={styles.link}>
-          <Text tone="mist">{`Bring back ${dismissed.length === 1 ? 'the book' : `${dismissed.length} books`} you set aside`}</Text>
+          <Text tone="mist">{t('suggestions.bringBack', { count: dismissed.length })}</Text>
         </Pressable>
       ) : null}
     </Screen>

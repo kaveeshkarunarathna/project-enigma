@@ -22,12 +22,14 @@ import { nightKey } from '@/domain/time';
 import { EntryItem } from '@/features/journal/EntryItem';
 import { SessionRow } from '@/features/sessions/SessionRow';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 /**
  * One night, opened from its star: the moon it filled, what was read, for
  * how long and how many pages, and anything written in the journal.
  */
 export default function NightScreen() {
+  const { t } = useTranslation();
   const { night } = useLocalSearchParams<{ night: string }>();
   const db = useDb();
   const [width, setWidth] = useState(0);
@@ -55,12 +57,12 @@ export default function NightScreen() {
     <Screen
       back
       title={nightTitle(night)}
-      caption={night === today ? 'Tonight' : undefined}
+      caption={night === today ? t('log.tonight') : undefined}
       accessory={
         <View style={styles.nav}>
           <IconButton
             icon={CaretLeftIcon}
-            label="Night before"
+            label={t('night.before')}
             tone="mist"
             size={20}
             disabled={!prev}
@@ -68,7 +70,7 @@ export default function NightScreen() {
           />
           <IconButton
             icon={CaretRightIcon}
-            label="Night after"
+            label={t('night.after')}
             tone="mist"
             size={20}
             disabled={!next}
@@ -97,32 +99,32 @@ export default function NightScreen() {
           />
         ) : null}
         <View style={styles.stats}>
-          <Stat value={minutes} label={minutes === 1 ? 'minute' : 'minutes'} />
-          <Stat value={pages} label={pages === 1 ? 'page' : 'pages'} />
+          <Stat value={minutes} label={t('card.minutes', { count: minutes })} />
+          <Stat value={pages} label={t('card.pages', { count: pages })} />
         </View>
       </View>
 
       {sessions && !sessions.length ? (
         <EmptyState
-          heading="A quiet night"
-          body="Nothing was read this night. Quiet nights are part of reading too."
+          heading={t('night.quietHeading')}
+          body={t('night.quietBody')}
         />
       ) : null}
 
       {sessions?.length ? (
         <Section
-          title={sessions.length === 1 ? 'What you read' : `What you read, in ${sessions.length} sittings`}>
+          title={sessions.length === 1 ? t('night.whatYouRead') : t('night.whatYouReadSittings', { count: sessions.length })}>
           {sessions.map((s, i) => (
             <View key={s.id}>
               {i > 0 ? <Hairline /> : null}
-              <SessionRow session={s} title={s.bookTitle ?? 'Reading'} />
+              <SessionRow session={s} title={s.bookTitle ?? t('night.reading')} />
             </View>
           ))}
         </Section>
       ) : null}
 
       {entries?.length ? (
-        <Section title="In your journal">
+        <Section title={t('night.inJournal')}>
           {entries.map((e) => (
             <EntryItem key={e.id} entry={e} />
           ))}
