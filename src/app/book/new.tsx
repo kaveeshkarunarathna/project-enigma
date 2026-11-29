@@ -9,6 +9,7 @@ import { TextField } from '@/components/TextField';
 import { addBook } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { space } from '@/theme/tokens';
+import { useFreeLimits } from '@/features/purchases/supporter';
 
 function toCount(text: string): number | null {
   const n = parseInt(text.replace(/\D/g, ''), 10);
@@ -18,6 +19,7 @@ function toCount(text: string): number | null {
 /** Add a book by hand, for books the catalog does not have. */
 export default function NewBookScreen() {
   const db = useDb();
+  const { roomForBook } = useFreeLimits();
   const params = useLocalSearchParams<{ title?: string; isbn?: string }>();
   const [title, setTitle] = useState(params.title ?? '');
   const [author, setAuthor] = useState('');
@@ -33,6 +35,7 @@ export default function NewBookScreen() {
     }
     setBusy(true);
     try {
+      if (!(await roomForBook())) return;
       const book = await addBook(db, {
         isbn: params.isbn || null,
         title,

@@ -12,9 +12,18 @@ import { useDb } from '@/data/DataProvider';
 import { useLiveQuery } from '@/data/live';
 import { GENRE_LABEL, GENRES } from '@/features/paths/genres';
 import { space } from '@/theme/tokens';
+import { PlusOnly } from '@/components/PlusOnly';
 
 /** The free library: public-domain classics to download and read in the app. */
-export default function ClassicsScreen() {
+export default function ClassicsScreenGate() {
+  return (
+    <PlusOnly feature="classics">
+      <ClassicsScreen />
+    </PlusOnly>
+  );
+}
+
+function ClassicsScreen() {
   const db = useDb();
   const { data: texts } = useLiveQuery(() => listClassicTexts(db), ['classics']);
   const byId = new Map((texts ?? []).map((t) => [t.classicId, t]));

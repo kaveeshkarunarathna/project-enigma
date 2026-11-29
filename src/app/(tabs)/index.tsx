@@ -29,6 +29,7 @@ import { Glass } from '@/components/Glass';
 import { BarcodeIcon, ExportIcon, GearIcon, LampIcon, XIcon } from '@/components/icons';
 import { Rise } from '@/components/motion/Rise';
 import { Pressable } from '@/components/Pressable';
+import { SupporterStar } from '@/components/SupporterStar';
 import { TAB_BAR_SPACE } from '@/components/Screen';
 import { Atmosphere, Vignette } from '@/components/sky/Atmosphere';
 import { DepthClouds, NearMotes } from '@/components/sky/DepthClouds';
@@ -79,6 +80,7 @@ import { addDays } from '@/domain/time';
 import { bookCaption } from '@/features/books/format';
 import { useThisWeek } from '@/features/moonlog/useMoonLog';
 import { useTonightsPath } from '@/features/paths/useTonightsPath';
+import { useSupporter } from '@/features/purchases/supporter';
 import { useStarChart } from '@/features/sky/useStarChart';
 import { SKY_CLOUDS } from '@/features/sky/look';
 import { useTilt, type Tilt } from '@/features/sky/useTilt';
@@ -96,6 +98,7 @@ import { fontFamily, motion, radius, space } from '@/theme/tokens';
 export default function SkyScreen() {
   const db = useDb();
   const insets = useSafeAreaInsets();
+  const { active: supporterActive } = useSupporter();
   const { width, height } = useWindowDimensions();
   const { colors, reduceMotion } = useTheme();
   const { week, today } = useThisWeek();
@@ -442,9 +445,16 @@ export default function SkyScreen() {
 
       <View style={[styles.header, { top: insets.top + space.sm }]}>
         <View style={styles.titleBlock}>
-          <Text style={styles.skyTitle} accessibilityRole="header">
-            Your sky
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.skyTitle} accessibilityRole="header">
+              Your sky
+            </Text>
+            {supporterActive ? (
+              <View accessible accessibilityLabel="Supporter star" style={styles.supporterStar}>
+                <SupporterStar size={22} />
+              </View>
+            ) : null}
+          </View>
           {chart && !empty ? (
             <Text variant="caption">
               {plural(chart.booksFinished, 'book')} read
@@ -977,6 +987,8 @@ const styles = StyleSheet.create({
   skyArea: { position: 'absolute', left: 0, right: 0, overflow: 'visible' },
   chart: { position: 'absolute', left: 0, top: 0 },
   titleBlock: { gap: 2 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  supporterStar: { marginTop: 2 },
   skyTitle: { fontFamily: fontFamily.serifItalic, fontSize: 28, lineHeight: 34, letterSpacing: 0.2 },
   emptyTitle: {
     fontFamily: fontFamily.serifItalic,

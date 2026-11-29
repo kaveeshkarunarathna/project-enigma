@@ -11,9 +11,18 @@ import { useMeaning } from '@/features/meaning/meaning';
 import { SuggestionRow } from '@/features/suggest/SuggestionRow';
 import { useSuggestions } from '@/features/suggest/useSuggestions';
 import { space } from '@/theme/tokens';
+import { PlusOnly } from '@/components/PlusOnly';
 
 /** More books to read next, each with the reason in one line. */
-export default function SuggestionsScreen() {
+export default function SuggestionsScreenGate() {
+  return (
+    <PlusOnly feature="suggestions">
+      <SuggestionsScreen />
+    </PlusOnly>
+  );
+}
+
+function SuggestionsScreen() {
   const db = useDb();
   const suggestions = useSuggestions(10);
   const meaning = useMeaning();

@@ -24,8 +24,20 @@ journal as text from Settings at any time.
   fetches that one book's text from [Project Gutenberg](https://www.gutenberg.org).
   The request carries no personal information, and the book is then kept on
   your phone.
+- **Purchases.** If you buy Plus or leave a tip, Google Play (or the App
+  Store) handles it. See "Stellibria Plus" below.
 - That is all. There are no analytics, crash reporting, advertising or other
   third-party services in the app.
+
+## Stellibria Plus (in-app purchases)
+
+Stellibria Plus and tips are paid through Google Play (or the App Store
+on iPhone). The store handles the payment: Stellibria never sees your card,
+name or email address, and has no account or server of its own. The app asks
+the store only which Stellibria purchases your store account owns, so it can
+open Plus and bring it back with Restore purchases on a new phone. That answer is kept on your phone, is not part of your backup file,
+and is not sent anywhere else. Google's and Apple's own privacy policies
+cover the payment itself.
 
 ## Search by meaning
 

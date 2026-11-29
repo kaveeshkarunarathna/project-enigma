@@ -7,6 +7,7 @@ import { Chip } from '@/components/Chip';
 import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
+import { SupporterStar } from '@/components/SupporterStar';
 import { Text } from '@/components/Text';
 import { whisper } from '@/components/motion/Whisper';
 import { lastBackupAt, makeBackup, markBackedUp } from '@/data/backup';
@@ -21,6 +22,7 @@ import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { journalAsText } from '@/features/journal/exportText';
 import { cancelMeaningDownload, turnOffMeaning, turnOnMeaning, useMeaning } from '@/features/meaning/meaning';
+import { usePlusGate, useSupporter } from '@/features/purchases/supporter';
 import { remindersAllowed, syncReminders } from '@/features/reminders/reminders';
 import { space } from '@/theme/tokens';
 
@@ -72,6 +74,8 @@ export default function SettingsScreen() {
 
   return (
     <Screen back title="Settings" caption="Everything here stays on this phone.">
+      <PlusSection />
+
       <Section title="Reading goal">
         <Text tone="mist" style={styles.note}>
           {`${settings.goalMinutes} minutes a night, ${settings.weeklyTarget} full moons for a good week.`}
@@ -143,8 +147,23 @@ export default function SettingsScreen() {
   );
 }
 
+function PlusSection() {
+  const { supporter, active } = useSupporter();
+  return (
+    <Section title="Stellibria Plus" accessory={active ? <SupporterStar size={20} /> : undefined}>
+      <Text tone="mist" style={styles.note}>
+        {active
+          ? `You have Plus${supporter.via === 'lifetime' ? ' for good' : ''}. Thank you for keeping Stellibria going.`
+          : 'Every book, every path, your own paths, quotes from the page, search by meaning and more. Try it free for a week.'}
+      </Text>
+      <Link label={active ? 'Your Plus' : 'See Plus'} onPress={() => router.push('/plus')} tone="aurora" />
+    </Section>
+  );
+}
+
 function MeaningSection() {
   const db = useDb();
+  const gate = usePlusGate();
   const status = useMeaning();
   if (status.phase === 'unsupported') {
     return (
@@ -181,7 +200,7 @@ function MeaningSection() {
       ) : (
         <Link
           label={`Turn on (${MEANING_DOWNLOAD_MB} MB download)`}
-          onPress={() => turnOnMeaning(db)}
+          onPress={() => gate('meaning') && turnOnMeaning(db)}
           tone="aurora"
         />
       )}

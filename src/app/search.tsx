@@ -19,6 +19,7 @@ import { formatYear } from '@/features/books/format';
 import { CatalogError, coverUrl, searchCatalog, type CatalogBook } from '@/services/openLibrary';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
+import { useFreeLimits } from '@/features/purchases/supporter';
 
 type SearchState =
   | { kind: 'idle' }
@@ -32,6 +33,7 @@ type SearchState =
  */
 export default function SearchScreen() {
   const db = useDb();
+  const { roomForBook } = useFreeLimits();
   const { colors } = useTheme();
   const { pathId } = useLocalSearchParams<{ pathId?: string }>();
   const [query, setQuery] = useState('');
@@ -80,6 +82,7 @@ export default function SearchScreen() {
         goBack();
         return;
       }
+      if (!(await roomForBook())) return;
       const saved = await addBook(db, { ...fields, status });
       if (saved.status !== status && status === 'reading') await setBookStatus(db, saved.id, 'reading');
       router.replace({ pathname: '/book/[id]', params: { id: saved.id } });

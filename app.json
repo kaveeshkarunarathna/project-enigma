@@ -72,7 +72,8 @@
             "deploymentTarget": "17.0"
           }
         }
-      ]
+      ],
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true,

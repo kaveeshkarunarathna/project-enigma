@@ -30,6 +30,7 @@ import { matchShelfBook, pathProgress, type PathStarState } from '@/domain/paths
 import { addPathBookToShelf } from '@/features/paths/addPathBook';
 import { GENRE_LABEL } from '@/features/paths/genres';
 import { space } from '@/theme/tokens';
+import { useFreeLimits } from '@/features/purchases/supporter';
 
 const STATE_LABEL: Record<PathStarState, string> = {
   finished: 'Finished',
@@ -41,6 +42,7 @@ const STATE_LABEL: Record<PathStarState, string> = {
 export default function PathScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
+  const { roomForPath } = useFreeLimits();
   const { data: path, loading } = useLiveQuery(() => getPath(db, id), ['paths'], [id]);
   const { data: shelf } = useLiveQuery(() => listBooks(db), ['books']);
   const [width, setWidth] = useState(0);
@@ -97,7 +99,12 @@ export default function PathScreen() {
         {path.description ? <Text tone="mist">{path.description}</Text> : null}
       </View>
 
-      {!following ? <Button label="Follow this path" onPress={() => joinPath(db, path.id, true)} /> : null}
+      {!following ? <Button
+          label="Follow this path"
+          onPress={async () => {
+            if (path.source !== 'curated' || (await roomForPath())) await joinPath(db, path.id, true);
+          }}
+        /> : null}
 
       <Section title={mine ? 'Your books, in order' : 'The books, in order'}>
         {!path.books.length ? (
@@ -170,6 +177,7 @@ function PathBookRow({
   state: PathStarState;
 }) {
   const db = useDb();
+  const { roomForBook, roomForPath } = useFreeLimits();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const mine = path.source === 'user';
@@ -178,7 +186,11 @@ function PathBookRow({
   async function add(status: 'reading' | 'want') {
     setBusy(true);
     try {
-      if (!path.joinedAt && path.source === 'curated') await joinPath(db, path.id, true);
+      if (!path.joinedAt && path.source === 'curated') {
+        if (!(await roomForPath())) return;
+        await joinPath(db, path.id, true);
+      }
+      if (!(await roomForBook())) return;
       const book = await addPathBookToShelf(db, entry, status);
       setOpen(false);
       if (status === 'reading') router.push({ pathname: '/book/[id]', params: { id: book.id } });
