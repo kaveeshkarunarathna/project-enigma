@@ -35,8 +35,7 @@ export function Glass({
   const float = useAnimatedStyle(() =>
     tilt ? { transform: [{ translateX: tilt.x.get() * 3 }, { translateY: tilt.y.get() * 3 }] } : {},
   );
-  const tint =
-    scheme === 'night' ? `rgba(38, 34, 84, ${0.5 * strength})` : `rgba(255, 250, 240, ${0.55 * strength})`;
+  const tint = `rgba(${colors.glass}, ${(scheme === 'night' ? 0.5 : 0.55) * strength})`;
   return (
     <Animated.View
       style={[

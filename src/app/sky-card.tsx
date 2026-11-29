@@ -5,12 +5,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Screen } from '@/components/Screen';
+import { Swatch } from '@/components/Swatch';
 import { Text } from '@/components/Text';
 import { listBooks } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { useLiveQuery } from '@/data/live';
 import { cardSessions, readingNights } from '@/data/sessions';
 import { CARD_CHART_VIEWPORT } from '@/domain/cardSky';
+import {
+  CARD_STYLE_LIST,
+  CARD_STYLES,
+  canShareStyle,
+  type CardStyleId,
+} from '@/domain/cardStyles';
 import {
   CARD_PIXELS,
   CARD_SIZE,
@@ -23,7 +30,9 @@ import {
 import { nightKey } from '@/domain/time';
 import { SkyCard, type CardView } from '@/features/share/SkyCard';
 import { CAN_SHARE_CARD, shareCard } from '@/features/share/shareCard';
+import { showPlus, usePlus } from '@/features/purchases/supporter';
 import { useStarChart } from '@/features/sky/useStarChart';
+import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { useTranslation } from 'react-i18next';
 
@@ -41,6 +50,10 @@ export default function SkyCardScreen() {
   const [shape, setShape] = useState<CardShape>('story');
   const [period, setPeriod] = useState<CardPeriod>('month');
   const [showTitles, setShowTitles] = useState(false);
+  const [cardStyle, setCardStyle] = useState<CardStyleId>('night');
+  const { plus } = usePlus();
+  const { skyColour } = useTheme();
+  const locked = !canShareStyle(cardStyle, plus);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const captureRef = useRef<CardView>(null);
@@ -74,6 +87,8 @@ export default function SkyCardScreen() {
       summary={summary}
       period={label}
       showTitles={showTitles}
+      cardStyle={cardStyle}
+      skyColour={skyColour}
     />
   );
 
@@ -94,6 +109,18 @@ export default function SkyCardScreen() {
         </View>
 
         <View style={styles.options}>
+          <View style={styles.looks} accessibilityRole="radiogroup">
+            {CARD_STYLE_LIST.map((id) => (
+              <Swatch
+                key={id}
+                label={t(`looks.card_${id}`)}
+                colors={CARD_STYLES[id].swatch}
+                selected={cardStyle === id}
+                locked={!canShareStyle(id, plus)}
+                onPress={() => setCardStyle(id)}
+              />
+            ))}
+          </View>
           <View style={styles.chips} accessibilityRole="radiogroup">
             <Chip
               label={t('share.story')}
@@ -121,10 +148,15 @@ export default function SkyCardScreen() {
 
         <View style={styles.share}>
           <Button
-            label={busy ? t('share.making') : t('share.share')}
+            label={busy ? t('share.making') : locked ? t('share.shareWithPlus') : t('share.share')}
             disabled={busy || !CAN_SHARE_CARD || !sky.length}
-            accessibilityHint={t('share.shareHint')}
+            accessibilityHint={locked ? t('share.shareWithPlusHint') : t('share.shareHint')}
             onPress={async () => {
+              // Any style can be tried on; sharing a Plus style asks for Plus.
+              if (locked) {
+                showPlus('cardStyles');
+                return;
+              }
               setBusy(true);
               setNote(null);
               try {
@@ -139,7 +171,9 @@ export default function SkyCardScreen() {
           />
           <Text variant="caption" style={styles.center}>
             {note ??
-              (!CAN_SHARE_CARD
+              (locked
+                ? t('share.styleNeedsPlus', { style: t(`looks.card_${cardStyle}`) })
+                : !CAN_SHARE_CARD
                 ? t('share.openOnPhone')
                 : !sky.length
                   ? t('share.readFirst')
@@ -166,6 +200,7 @@ const styles = StyleSheet.create({
   },
   options: { gap: space.sm, alignItems: 'center' },
   chips: { flexDirection: 'row', gap: space.sm, justifyContent: 'center' },
+  looks: { flexDirection: 'row', gap: space.xs, justifyContent: 'center', paddingBottom: space.xs },
   share: { gap: space.sm },
   center: { textAlign: 'center' },
 });

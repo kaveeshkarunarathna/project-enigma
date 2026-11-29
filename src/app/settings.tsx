@@ -9,6 +9,7 @@ import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
 import { SupporterStar } from '@/components/SupporterStar';
+import { Swatch } from '@/components/Swatch';
 import { Text } from '@/components/Text';
 import { whisper } from '@/components/motion/Whisper';
 import { lastBackupAt, makeBackup, markBackedUp } from '@/data/backup';
@@ -18,12 +19,15 @@ import { useLiveQuery } from '@/data/live';
 import { DEFAULT_SETTINGS, getSettings, setSetting, type Settings } from '@/data/settings';
 import { daysSinceBackup } from '@/domain/backup';
 import { MEANING_DOWNLOAD_MB } from '@/domain/meaning';
+import { APP_ICON_LIST, canUseAppIcon, type AppIconId } from '@/domain/appIcons';
 import { formatTime, REMINDER_TIMES } from '@/domain/reminders';
+import { shownSkyColour, SKY_COLOUR_LIST, SKY_COLOURS, type SkyColourId } from '@/domain/skyColours';
+import { APP_ICON_PREVIEWS, appIconsSupported, currentAppIcon, setAppIcon } from '@/features/appIcon/appIcon';
 import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { journalAsText } from '@/features/journal/exportText';
 import { cancelMeaningDownload, turnOffMeaning, turnOnMeaning, useMeaning } from '@/features/meaning/meaning';
-import { usePlusGate, useSupporter } from '@/features/purchases/supporter';
+import { usePlus, usePlusGate, useSupporter } from '@/features/purchases/supporter';
 import { remindersAllowed, syncReminders } from '@/features/reminders/reminders';
 import { LANGUAGES } from '@/i18n';
 import { useLanguage } from '@/i18n/LocaleProvider';
@@ -116,6 +120,10 @@ export default function SettingsScreen() {
         </ChipRow>
       </Section>
 
+      <SkyColourSection chosen={settings.skyColour} />
+
+      <AppIconSection />
+
       <MeaningSection />
 
       <Section title={t('settings.safeTitle')}>
@@ -197,6 +205,80 @@ function PlusSection() {
   );
 }
 
+function SkyColourSection({ chosen }: { chosen: SkyColourId }) {
+  const { t } = useTranslation();
+  const db = useDb();
+  const { plus } = usePlus();
+  const gate = usePlusGate();
+  const shown = shownSkyColour(chosen, plus);
+  return (
+    <Section title={t('settings.skyColourTitle')}>
+      <View style={styles.swatches} accessibilityRole="radiogroup">
+        {SKY_COLOUR_LIST.map((id) => {
+          const colour = SKY_COLOURS[id];
+          return (
+            <Swatch
+              key={id}
+              label={t(`looks.sky_${id}`)}
+              colors={colour.swatch}
+              selected={shown === id}
+              locked={colour.plus && !plus}
+              onPress={() => (!colour.plus || gate('skyColours')) && setSetting(db, 'skyColour', id)}
+            />
+          );
+        })}
+      </View>
+      <Text variant="caption" style={styles.note}>
+        {plus ? t('settings.skyColourNote') : t('settings.skyColourNoteFree')}
+      </Text>
+    </Section>
+  );
+}
+
+function AppIconSection() {
+  const { t } = useTranslation();
+  const { plus } = usePlus();
+  const gate = usePlusGate();
+  const supported = appIconsSupported();
+  const [current, setCurrent] = useState<AppIconId>(() => currentAppIcon());
+  const [note, setNote] = useState<string | null>(null);
+
+  async function choose(id: AppIconId) {
+    if (!canUseAppIcon(id, plus) && !gate('appIcons')) return;
+    if (!supported) {
+      setNote(t('settings.appIconUnsupported'));
+      return;
+    }
+    try {
+      setCurrent(await setAppIcon(id));
+      setNote(null);
+    } catch {
+      setNote(t('settings.appIconFailed'));
+    }
+  }
+
+  return (
+    <Section title={t('settings.appIconTitle')}>
+      <View style={styles.swatches} accessibilityRole="radiogroup">
+        {APP_ICON_LIST.map((id) => (
+          <Swatch
+            key={id}
+            label={t(`looks.icon_${id}`)}
+            image={APP_ICON_PREVIEWS[id]}
+            selected={current === id}
+            locked={!canUseAppIcon(id, plus)}
+            onPress={() => choose(id)}
+          />
+        ))}
+      </View>
+      <Text variant="caption" style={styles.note}>
+        {note ??
+          (plus ? t('settings.appIconNote') : t('settings.appIconNoteFree'))}
+      </Text>
+    </Section>
+  );
+}
+
 function MeaningSection() {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -271,6 +353,7 @@ function Link({
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingVertical: space.md },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, paddingVertical: space.md },
   note: { paddingBottom: space.sm },
   link: { paddingVertical: space.md, alignSelf: 'flex-start' },
 });

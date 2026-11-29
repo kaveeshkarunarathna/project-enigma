@@ -37,6 +37,8 @@ export type Palette = {
   cloudDeep: string;
   /** The flat crescent moon in the illustrations. */
   moon: string;
+  /** Glass panes' tint, as `r, g, b` (each pane sets its own alpha). */
+  glass: string;
 };
 
 export const night: Palette = {
@@ -54,6 +56,7 @@ export const night: Palette = {
   cloud: '#4C3B5E',
   cloudDeep: '#1F1935',
   moon: '#D8BF97',
+  glass: '38, 34, 84',
 };
 
 /** Light "dawn" mode. Same roles, morning sky. */
@@ -72,7 +75,52 @@ export const dawn: Palette = {
   cloud: '#FFFFFF',
   cloudDeep: '#F4EEF2',
   moon: '#C9A774',
+  glass: '255, 250, 240',
 };
+
+/**
+ * The Plus colourways of the night (see `src/domain/skyColours.ts`). Same
+ * roles and the same cream starlight as `night`; only the sky's hue moves.
+ */
+export const aurora: Palette = {
+  ...night,
+  night: '#0F1E2B',
+  raised: '#172A37',
+  mist: '#98B4B1',
+  aurora: '#9FDCC6',
+  skyTop: '#0E1A28',
+  skyFloor: '#14292D',
+  cloud: '#2F5254',
+  cloudDeep: '#132328',
+  glass: '24, 52, 62',
+};
+
+export const rose: Palette = {
+  ...night,
+  night: '#24162F',
+  raised: '#301E3B',
+  mist: '#BFA1B5',
+  skyTop: '#21152E',
+  skyFloor: '#381F37',
+  cloud: '#6A3E5E',
+  cloudDeep: '#2A1A30',
+  glass: '72, 36, 76',
+};
+
+export const ocean: Palette = {
+  ...night,
+  night: '#0C1834',
+  raised: '#142342',
+  mist: '#95A8C7',
+  skyTop: '#0A1530',
+  skyFloor: '#102543',
+  cloud: '#2E4A72',
+  cloudDeep: '#0F1E3A',
+  glass: '26, 42, 86',
+};
+
+/** The night palette for each colour of the night. */
+export const NIGHT_PALETTES = { indigo: night, aurora, rose, ocean } as const;
 
 /** 4-point spacing scale. Side margins are always `space.gutter`. */
 export const space = {

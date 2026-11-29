@@ -17,7 +17,10 @@ export type PlusFeature =
   | 'scanner'
   | 'meaning'
   | 'suggestions'
-  | 'classics';
+  | 'classics'
+  | 'skyColours'
+  | 'cardStyles'
+  | 'appIcons';
 
 /** Free limits. */
 export const FREE_LIMITS = {
@@ -27,9 +30,22 @@ export const FREE_LIMITS = {
   followedPaths: 1,
 } as const;
 
+const PLUS_FEATURE_IDS: PlusFeature[] = [
+  'books',
+  'paths',
+  'customPaths',
+  'scanner',
+  'meaning',
+  'suggestions',
+  'classics',
+  'skyColours',
+  'cardStyles',
+  'appIcons',
+];
+
 /** What the paywall says for each feature: a heading and one line, in the reader's language. */
 export const PLUS_FEATURES: Record<PlusFeature, { readonly title: string; readonly line: string }> = Object.fromEntries(
-  (['books', 'paths', 'customPaths', 'scanner', 'meaning', 'suggestions', 'classics'] as const).map((f) => [
+  PLUS_FEATURE_IDS.map((f) => [
     f,
     {
       get title() {
@@ -43,7 +59,18 @@ export const PLUS_FEATURES: Record<PlusFeature, { readonly title: string; readon
 ) as Record<PlusFeature, { readonly title: string; readonly line: string }>;
 
 /** The order Plus is listed on its page. */
-export const PLUS_LIST: PlusFeature[] = ['books', 'paths', 'customPaths', 'scanner', 'meaning', 'suggestions', 'classics'];
+export const PLUS_LIST: PlusFeature[] = [
+  'books',
+  'paths',
+  'customPaths',
+  'scanner',
+  'meaning',
+  'suggestions',
+  'classics',
+  'skyColours',
+  'cardStyles',
+  'appIcons',
+];
 
 export function isPlusFeature(x: unknown): x is PlusFeature {
   return typeof x === 'string' && x in PLUS_FEATURES;

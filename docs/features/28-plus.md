@@ -22,7 +22,10 @@ Monthly. There are no ads and no account either way.
 | Barcode and title search | Search by meaning |
 | | Next stars (suggestions) |
 | | The classics library, read in the app |
-| | A star beside your sky, first go at new sky colours |
+| | Colours of the night: Aurora, Rose dusk, Deep ocean ([phase 30](30-sky-colours.md)) |
+| | Share-card styles: Gold foil, Star chart ([phase 31](31-card-styles.md)) |
+| | App icons: Aurora, Rose dusk, Deep ocean, Gold ([phase 32](32-app-icons.md)) |
+| | A star beside your sky, first go at new colours |
 
 Limits never take away what a reader has: books already on the shelf and
 paths already followed stay. The rules and wording live in

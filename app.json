@@ -75,6 +75,43 @@
       ],
       "expo-iap",
       [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Aurora",
+            "ios": "./assets/images/alt/aurora.png",
+            "android": {
+              "foregroundImage": "./assets/images/alt/aurora-foreground.png",
+              "backgroundColor": "#091E22"
+            }
+          },
+          {
+            "name": "Rose",
+            "ios": "./assets/images/alt/rose.png",
+            "android": {
+              "foregroundImage": "./assets/images/alt/rose-foreground.png",
+              "backgroundColor": "#24142C"
+            }
+          },
+          {
+            "name": "Ocean",
+            "ios": "./assets/images/alt/ocean.png",
+            "android": {
+              "foregroundImage": "./assets/images/alt/ocean-foreground.png",
+              "backgroundColor": "#091532"
+            }
+          },
+          {
+            "name": "Gold",
+            "ios": "./assets/images/alt/gold.png",
+            "android": {
+              "foregroundImage": "./assets/images/alt/gold-foreground.png",
+              "backgroundColor": "#0E0C1A"
+            }
+          }
+        ]
+      ],
+      [
         "expo-localization",
         {
           "supportsRTL": false,

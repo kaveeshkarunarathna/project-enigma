@@ -17,9 +17,9 @@ import { useLiveQuery } from '@/data/live';
 import { syncCuratedPaths } from '@/data/paths';
 import { listSessions } from '@/data/sessions';
 import { getSettings } from '@/data/settings';
-import { usePurchasesOnLaunch } from '@/features/purchases/supporter';
+import { shownSkyColour } from '@/domain/skyColours';
+import { usePlus, usePurchasesOnLaunch } from '@/features/purchases/supporter';
 import { syncReminders } from '@/features/reminders/reminders';
-import { useSkiaReady } from '@/features/platform/useSkiaReady';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
@@ -43,6 +43,7 @@ function SettingsBridge({ children }: { children: ReactNode }) {
   const language = settings?.language;
   const latestId = latest?.[0]?.id;
   usePurchasesOnLaunch();
+  const { plus } = usePlus();
 
   useEffect(() => {
     if (settings) syncReminders(db);
@@ -51,7 +52,11 @@ function SettingsBridge({ children }: { children: ReactNode }) {
 
   return (
     <LocaleProvider preference={language}>
-      <ThemeProvider preference={settings?.scheme ?? 'night'}>{children}</ThemeProvider>
+      <ThemeProvider
+        preference={settings?.scheme ?? 'night'}
+        skyColour={shownSkyColour(settings?.skyColour, plus)}>
+        {children}
+      </ThemeProvider>
     </LocaleProvider>
   );
 }
@@ -91,8 +96,7 @@ export default function RootLayout() {
     Literata_400Regular_Italic,
   });
 
-  const skiaReady = useSkiaReady();
-  const ready = (fontsLoaded || fontError) && skiaReady;
+  const ready = fontsLoaded || fontError;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
