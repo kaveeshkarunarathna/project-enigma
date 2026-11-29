@@ -23,12 +23,14 @@ import { listSessions } from '@/data/sessions';
 import { ringSize } from '@/domain/progress';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A finished book: its star ignites. This is one of only two celebrations in
  * the app (the other is a full moon), so it can take a slow, quiet moment.
  */
 export default function IgniteScreen() {
+  const { t } = useTranslation();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
   const db = useDb();
   const { colors, reduceMotion } = useTheme();
@@ -76,11 +78,11 @@ export default function IgniteScreen() {
             brightness={1}
             beads={book ? ringSize(book) : 12}
             lit={book ? ringSize(book) : 12}
-            accessibilityLabel={book ? `The star of ${book.title}, fully lit` : 'A fully lit star'}
+            accessibilityLabel={book ? t('ignite.starOf', { title: book.title }) : t('ignite.aStar')}
           />
         </Animated.View>
         <Animated.View style={[styles.text, textStyle]}>
-          <Text variant="label">A star ignites</Text>
+          <Text variant="label">{t('ignite.label')}</Text>
           <Text variant="title" style={styles.centerText} accessibilityRole="header">
             {book?.title ?? ''}
           </Text>
@@ -91,13 +93,17 @@ export default function IgniteScreen() {
           ) : null}
           {sessions?.length ? (
             <Text tone="mist" style={[styles.centerText, styles.stats]}>
-              {nights} {nights === 1 ? 'night' : 'nights'}, {minutes} minutes, {book?.stardust ?? 0} stardust
+              {t('ignite.stats', {
+                nights: t('ignite.nights', { count: nights }),
+                minutes: t('sessions.minutes', { count: minutes }),
+                stardust: book?.stardust ?? 0,
+              })}
             </Text>
           ) : null}
         </Animated.View>
       </View>
       <View style={styles.cta}>
-        <Button label="Back to tonight" onPress={() => router.dismissTo('/')} />
+        <Button label={t('ignite.back')} onPress={() => router.dismissTo('/')} />
       </View>
     </View>
   );

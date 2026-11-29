@@ -31,6 +31,7 @@ import {
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { PlusOnly } from '@/components/PlusOnly';
+import { useTranslation } from 'react-i18next';
 
 type Params = {
   /** "write" when opened from the quote editor, which takes the passage back. */
@@ -65,6 +66,7 @@ export default function ScanScreenGate() {
 }
 
 function ScanScreen() {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<Params>();
   const db = useDb();
   const { data: book } = useLiveQuery(
@@ -88,7 +90,7 @@ function ScanScreen() {
     } catch (e) {
       setPhase({
         name: 'start',
-        error: e instanceof ScanError ? e.message : 'Something went wrong. Please try again.',
+        error: e instanceof ScanError ? e.message : t('barcode.wentWrong'),
       });
     }
   }
@@ -98,8 +100,8 @@ function ScanScreen() {
   useEffect(() => {
     if (params.auto !== '1' || launched.current || !available) return;
     launched.current = true;
-    const t = setTimeout(() => scan(documents ? 'book' : 'camera'), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => scan(documents ? 'book' : 'camera'), 300);
+    return () => clearTimeout(timer);
   }, [params.auto, available, documents]);
 
   function use(text: string, scannedPage: number | null) {
@@ -127,23 +129,28 @@ function ScanScreen() {
     const check = checkQuote(text);
     const status =
       check.status === 'empty'
-        ? 'Tap the sentences you want to keep.'
+        ? t('scan.tapSentences')
         : check.status === 'too-long'
-          ? `${check.words} words. Quotes are kept to ${QUOTE_HARD_LIMIT_WORDS} words, so tap the first or last sentence to let it go.`
+          ? t('scan.tooLong', { count: check.words, limit: QUOTE_HARD_LIMIT_WORDS })
           : check.status === 'long'
-            ? `${check.words} words. Shorter quotes are easier to return to.`
-            : `${check.words} words`;
+            ? t('scan.long', { count: check.words })
+            : t('scan.words', { count: check.words });
     return (
       <Screen
         back
-        title="Choose the lines"
-        caption={`Tap a sentence, then another to take in the ones between.${
+        title={t('scan.chooseTitle')}
+        caption={[
+          t('scan.chooseCaption'),
           book
-            ? ` From ${book.title}${phase.page ? `, page ${phase.page}` : ''}.`
+            ? phase.page
+              ? t('scan.fromBookPage', { title: book.title, page: phase.page })
+              : t('scan.fromBook', { title: book.title })
             : phase.page
-              ? ` Page ${phase.page}.`
-              : ''
-        }`}>
+              ? t('scan.pageOnly', { page: phase.page })
+              : null,
+        ]
+          .filter(Boolean)
+          .join(' ')}>
         <View style={styles.sentences}>
           {phase.sentences.map((s, i) => (
             <Sentence
@@ -159,11 +166,11 @@ function ScanScreen() {
         </Text>
         <View style={styles.actions}>
           <Button
-            label="Use these lines"
+            label={t('scan.useLines')}
             onPress={() => use(check.text, phase.page)}
             disabled={check.status === 'empty' || check.status === 'too-long'}
           />
-          <Button kind="quiet" label="Scan again" onPress={() => setPhase({ name: 'start' })} />
+          <Button kind="quiet" label={t('barcode.scanAgain')} onPress={() => setPhase({ name: 'start' })} />
         </View>
       </Screen>
     );
@@ -172,43 +179,37 @@ function ScanScreen() {
   return (
     <Screen
       back
-      title="Scan a page"
-      caption="The text is read on your phone. The photo is deleted straight away.">
+      title={t('scan.title')}
+      caption={t('scan.caption')}>
       <View style={styles.body}>
         {book ? <Text variant="heading">{book.title}</Text> : null}
         <Text tone="mist">
-          {documents
-            ? 'Hold the phone over the open book. The scanner finds the page and flattens it. If your quote runs onto the next page, scan both.'
-            : 'Lay the page flat in good light.'}{' '}
-          Then choose a few sentences to keep, up to about {QUOTE_SOFT_LIMIT_WORDS} words. The rest of the
-          page is not kept.
+          {documents ? t('scan.holdPhone') : t('scan.layFlat')} {t('scan.thenChoose', { count: QUOTE_SOFT_LIMIT_WORDS })}
         </Text>
         {!available ? (
-          <Text tone="aurora">
-            The scanner works in the installed app. In Expo Go or on the web, type the lines instead.
-          </Text>
+          <Text tone="aurora">{t('scan.unavailable')}</Text>
         ) : null}
         {phase.name === 'start' && phase.error ? <Text tone="aurora">{phase.error}</Text> : null}
       </View>
       {phase.name === 'reading' ? (
         <View style={styles.reading} accessibilityLiveRegion="polite">
           <ActivityIndicator />
-          <Text tone="mist">Reading the page…</Text>
+          <Text tone="mist">{t('scan.reading')}</Text>
         </View>
       ) : available ? (
         <View style={styles.actions}>
           {documents ? (
-            <Button label="Scan the page" onPress={() => scan('book')} />
+            <Button label={t('scan.scanPage')} onPress={() => scan('book')} />
           ) : (
-            <Button label="Take a photo" onPress={() => scan('camera')} />
+            <Button label={t('scan.takePhoto')} onPress={() => scan('camera')} />
           )}
-          <Button kind="quiet" label="Choose a photo" onPress={() => scan('library')} />
+          <Button kind="quiet" label={t('scan.choosePhoto')} onPress={() => scan('library')} />
         </View>
       ) : (
         <View style={styles.actions}>
-          <Button kind="quiet" label="Type it instead" onPress={goBack} />
+          <Button kind="quiet" label={t('scan.typeInstead')} onPress={goBack} />
           {DEV_TOOLS ? (
-            <Button kind="quiet" label="Try a sample page" onPress={() => setPhase(fromLines(SAMPLE_SCAN))} />
+            <Button kind="quiet" label={t('scan.samplePage')} onPress={() => setPhase(fromLines(SAMPLE_SCAN))} />
           ) : null}
         </View>
       )}
