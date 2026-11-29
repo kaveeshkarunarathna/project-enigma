@@ -22,7 +22,7 @@ import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { journalAsText } from '@/features/journal/exportText';
 import { cancelMeaningDownload, turnOffMeaning, turnOnMeaning, useMeaning } from '@/features/meaning/meaning';
-import { useSupporter } from '@/features/purchases/supporter';
+import { usePlusGate, useSupporter } from '@/features/purchases/supporter';
 import { remindersAllowed, syncReminders } from '@/features/reminders/reminders';
 import { space } from '@/theme/tokens';
 
@@ -74,6 +74,8 @@ export default function SettingsScreen() {
 
   return (
     <Screen back title="Settings" caption="Everything here stays on this phone.">
+      <PlusSection />
+
       <Section title="Reading goal">
         <Text tone="mist" style={styles.note}>
           {`${settings.goalMinutes} minutes a night, ${settings.weeklyTarget} full moons for a good week.`}
@@ -133,8 +135,6 @@ export default function SettingsScreen() {
         <Link label="Export your journal as text" onPress={exportJournal} />
       </Section>
 
-      <SupportSection />
-
       <Section title="About">
         <Text tone="mist" style={styles.note}>
           Stellibria {Constants.expoConfig?.version ?? ''}. Book facts and covers come from the Open Library
@@ -147,26 +147,23 @@ export default function SettingsScreen() {
   );
 }
 
-function SupportSection() {
+function PlusSection() {
   const { supporter, active } = useSupporter();
   return (
-    <Section title="Support Stellibria" accessory={active ? <SupporterStar size={20} /> : undefined}>
+    <Section title="Stellibria Plus" accessory={active ? <SupporterStar size={20} /> : undefined}>
       <Text tone="mist" style={styles.note}>
         {active
-          ? `Thank you for supporting Stellibria${supporter.via === 'lifetime' ? ' for life' : ''}. It keeps the app free of ads, and free for every reader.`
-          : 'Stellibria has no ads and no account. If it helps you read, you can help keep it going. Nothing here is ever locked.'}
+          ? `You have Plus${supporter.via === 'lifetime' ? ' for good' : ''}. Thank you for keeping Stellibria going.`
+          : 'Every book, every path, your own paths, quotes from the page, search by meaning and more. Try it free for a week.'}
       </Text>
-      <Link
-        label={active ? 'Your support' : 'Ways to support'}
-        onPress={() => router.push('/supporter')}
-        tone="aurora"
-      />
+      <Link label={active ? 'Your Plus' : 'See Plus'} onPress={() => router.push('/plus')} tone="aurora" />
     </Section>
   );
 }
 
 function MeaningSection() {
   const db = useDb();
+  const gate = usePlusGate();
   const status = useMeaning();
   if (status.phase === 'unsupported') {
     return (
@@ -203,7 +200,7 @@ function MeaningSection() {
       ) : (
         <Link
           label={`Turn on (${MEANING_DOWNLOAD_MB} MB download)`}
-          onPress={() => turnOnMeaning(db)}
+          onPress={() => gate('meaning') && turnOnMeaning(db)}
           tone="aurora"
         />
       )}

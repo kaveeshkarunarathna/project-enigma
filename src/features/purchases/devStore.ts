@@ -39,7 +39,9 @@ export function createDevStore({
       return true;
     },
     async prices(products) {
-      return Object.fromEntries(products.map((p) => [p.id, p.fallbackPrice]));
+      return Object.fromEntries(
+        products.map((p) => [p.id, { price: p.fallbackPrice, trialDays: p.fallbackTrialDays }]),
+      );
     },
     async buy(product): Promise<BuyOutcome> {
       await wait();

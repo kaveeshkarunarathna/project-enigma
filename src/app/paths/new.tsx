@@ -11,9 +11,18 @@ import { useDb } from '@/data/DataProvider';
 import { addBookToUserPath, createUserPath, getPath, updateUserPath } from '@/data/paths';
 import { GENRE_LABEL, GENRES } from '@/features/paths/genres';
 import { space } from '@/theme/tokens';
+import { PlusOnly } from '@/components/PlusOnly';
 
 /** Create a reader-made path, or rename one with `?id=...`. */
-export default function NewPathScreen() {
+export default function NewPathScreenGate() {
+  return (
+    <PlusOnly feature="customPaths">
+      <NewPathScreen />
+    </PlusOnly>
+  );
+}
+
+function NewPathScreen() {
   const db = useDb();
   // `withTitle`/`withAuthor`: start the path with this book (from a suggestion).
   const { id, withTitle, withAuthor } = useLocalSearchParams<{

@@ -19,6 +19,7 @@ import { GENRE_LABEL, GENRES } from '@/features/paths/genres';
 import { SuggestionRow } from '@/features/suggest/SuggestionRow';
 import { useSuggestions } from '@/features/suggest/useSuggestions';
 import { space } from '@/theme/tokens';
+import { usePlus } from '@/features/purchases/supporter';
 
 export default function PathsScreen() {
   const db = useDb();
@@ -30,6 +31,7 @@ export default function PathsScreen() {
   }, ['paths']);
   const { data: shelf } = useLiveQuery(() => listBooks(db), ['books']);
   const suggestions = useSuggestions(2);
+  const { plus } = usePlus();
 
   const yours = (paths ?? []).filter((p) => p.joinedAt || p.source === 'user');
   // Curated paths keep the order they are written in, easiest first.
@@ -43,7 +45,7 @@ export default function PathsScreen() {
 
   return (
     <Screen title="Paths">
-      {suggestions?.length ? (
+      {plus && suggestions?.length ? (
         <Section
           title="Next stars for you"
           accessory={

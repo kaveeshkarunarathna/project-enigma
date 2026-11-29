@@ -30,6 +30,7 @@ import {
 } from '@/services/scanner';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
+import { PlusOnly } from '@/components/PlusOnly';
 
 type Params = {
   /** "write" when opened from the quote editor, which takes the passage back. */
@@ -55,7 +56,15 @@ function fromLines(lines: string[], page: number | null = guessPageNumber(lines)
  * deleted straight away. The reader taps the sentences they want, and only
  * those go on to the quote editor.
  */
-export default function ScanScreen() {
+export default function ScanScreenGate() {
+  return (
+    <PlusOnly feature="scanner">
+      <ScanScreen />
+    </PlusOnly>
+  );
+}
+
+function ScanScreen() {
   const params = useLocalSearchParams<Params>();
   const db = useDb();
   const { data: book } = useLiveQuery(

@@ -92,7 +92,7 @@ function PretendStore() {
   }
   return (
     <View style={styles.group}>
-      <Text tone="mist">Pretend store. The next purchase on the Support page:</Text>
+      <Text tone="mist">Pretend store. The next purchase on the Plus page:</Text>
       <View style={styles.chips}>
         {OUTCOMES.map((o) => (
           <Chip
@@ -118,10 +118,10 @@ function PretendStore() {
           dev.forget();
           await setState(db, 'supporter', null);
           notifyChanged('settings');
-          setNote('Forgotten. Not a supporter now.');
+          setNote('Forgotten. No Plus now.');
         }}
       />
-      <Button kind="quiet" label="Open the Support page" onPress={() => router.push('/supporter')} />
+      <Button kind="quiet" label="Open the Plus page" onPress={() => router.push('/plus')} />
       {note ? <Text variant="caption">{note}</Text> : null}
     </View>
   );

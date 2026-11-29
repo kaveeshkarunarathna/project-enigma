@@ -47,11 +47,20 @@ import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { DownloadError, downloadClassic } from '@/services/gutenberg';
 import { useTheme } from '@/theme/theme';
 import { fontFamily, space } from '@/theme/tokens';
+import { PlusOnly } from '@/components/PlusOnly';
 
 const SIZES = [17, 20, 23] as const;
 
 /** A public-domain classic: download it once, then read it here, offline. */
-export default function ClassicScreen() {
+export default function ClassicScreenGate() {
+  return (
+    <PlusOnly feature="classics">
+      <ClassicScreen />
+    </PlusOnly>
+  );
+}
+
+function ClassicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const classic = getClassic(id);

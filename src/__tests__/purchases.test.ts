@@ -10,6 +10,8 @@ import {
   supporterFrom,
   withPurchase,
 } from '@/domain/purchases';
+import { countFollowedPaths, countOpenBooks, hasRoomForBook, hasRoomForPath } from '@/data/plusLimits';
+import { canAddBook, FREE_LIMITS, isPlusFeature, periodDays, PLUS_LIST } from '@/domain/plus';
 import { createDevStore } from '@/features/purchases/devStore';
 import { createNativeStore } from '@/features/purchases/nativeStore';
 import type { Store } from '@/features/purchases/store';
@@ -177,9 +179,29 @@ describe('native store (expo-iap)', () => {
         skus.map((id) => ({
           id,
           displayPrice: id.includes('yearly') ? 'LKR 1,500' : '$9.00',
-          ...(id.includes('supporter')
-            ? { subscriptionOffers: [{ displayPrice: 'LKR 1,500', offerTokenAndroid: `token-${id}` }] }
-            : {}),
+          ...(id.includes('yearly')
+            ? {
+                subscriptionOffers: [
+                  {
+                    displayPrice: 'LKR 1,500',
+                    offerTokenAndroid: `base-${id}`,
+                    pricingPhasesAndroid: { pricingPhaseList: [{ billingPeriod: 'P1Y', formattedPrice: 'LKR 1,500', priceAmountMicros: '1500000000' }] },
+                  },
+                  {
+                    displayPrice: 'Free',
+                    offerTokenAndroid: `trial-${id}`,
+                    pricingPhasesAndroid: {
+                      pricingPhaseList: [
+                        { billingPeriod: 'P1W', formattedPrice: 'Free', priceAmountMicros: '0' },
+                        { billingPeriod: 'P1Y', formattedPrice: 'LKR 1,500', priceAmountMicros: '1500000000' },
+                      ],
+                    },
+                  },
+                ],
+              }
+            : id.includes('monthly')
+              ? { subscriptionOffers: [{ displayPrice: 'LKR 150', offerTokenAndroid: `base-${id}` }] }
+              : {}),
         })),
       ),
       requestPurchase: jest.fn(async (args: unknown) => {
@@ -217,11 +239,12 @@ describe('native store (expo-iap)', () => {
 
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
-  it('shows the store’s local prices, the offer price for subscriptions', async () => {
+  it('shows the store’s local prices, with the free trial when Google offers one', async () => {
     const { store } = fakeIap();
-    const prices = await store.prices([PRODUCTS.yearly, PRODUCTS.lifetime]);
-    expect(prices[PRODUCTS.yearly.id]).toBe('LKR 1,500');
-    expect(prices[PRODUCTS.lifetime.id]).toBe('$9.00');
+    const prices = await store.prices([PRODUCTS.yearly, PRODUCTS.monthly, PRODUCTS.lifetime]);
+    expect(prices[PRODUCTS.yearly.id]).toEqual({ price: 'LKR 1,500', trialDays: 7 });
+    expect(prices[PRODUCTS.monthly.id]).toEqual({ price: 'LKR 150', trialDays: undefined });
+    expect(prices[PRODUCTS.lifetime.id]).toEqual({ price: '$9.00' });
   });
 
   it('buys lifetime, acknowledges it, and resolves when the store says so', async () => {
@@ -242,7 +265,7 @@ describe('native store (expo-iap)', () => {
     expect(calls.finish[0].isConsumable).toBe(true);
   });
 
-  it('passes the subscription offer token to Google Play', async () => {
+  it('buys the trial offer when the reader can have it', async () => {
     const { store, calls, emit } = fakeIap();
     const outcome = store.buy(PRODUCTS.yearly);
     await tick();
@@ -251,7 +274,7 @@ describe('native store (expo-iap)', () => {
       request: {
         google: {
           skus: [PRODUCTS.yearly.id],
-          subscriptionOffers: [{ sku: PRODUCTS.yearly.id, offerToken: `token-${PRODUCTS.yearly.id}` }],
+          subscriptionOffers: [{ sku: PRODUCTS.yearly.id, offerToken: `trial-${PRODUCTS.yearly.id}` }],
         },
       },
     });
@@ -308,5 +331,55 @@ describe('native store (expo-iap)', () => {
     const { store, iap } = fakeIap();
     iap.initConnection.mockRejectedValueOnce(new Error('no billing'));
     await expect(store.owned()).rejects.toThrow();
+  });
+});
+
+describe('Stellibria Plus', () => {
+  it('reads store periods as days', () => {
+    expect(periodDays('P7D')).toBe(7);
+    expect(periodDays('P1W')).toBe(7);
+    expect(periodDays('P1M')).toBe(30);
+    expect(periodDays('P')).toBeNull();
+    expect(periodDays('nonsense')).toBeNull();
+  });
+
+  it('knows its features', () => {
+    for (const f of PLUS_LIST) expect(isPlusFeature(f)).toBe(true);
+    expect(isPlusFeature('sky')).toBe(false);
+  });
+
+  it('lets Plus past every limit, free readers up to it', () => {
+    expect(canAddBook(true, 999)).toBe(true);
+    expect(canAddBook(false, FREE_LIMITS.openBooks - 1)).toBe(true);
+    expect(canAddBook(false, FREE_LIMITS.openBooks)).toBe(false);
+  });
+
+  it('counts only unfinished books and followed curated paths', async () => {
+    const db = await createTestDb();
+    const now = '2026-11-29T00:00:00Z';
+    const book = (id: string, status: string) =>
+      db.runAsync(`INSERT INTO books (id, title, status, added_at) VALUES (?, ?, ?, ?)`, [id, id, status, now]);
+    await book('a', 'reading');
+    await book('b', 'want');
+    await book('c', 'finished');
+    expect(await countOpenBooks(db)).toBe(2);
+    expect(await hasRoomForBook(db, false)).toBe(true);
+    await book('d', 'paused');
+    expect(await hasRoomForBook(db, false)).toBe(false);
+    expect(await hasRoomForBook(db, true)).toBe(true);
+
+    const path = (id: string, source: string, joined: string | null) =>
+      db.runAsync(
+        `INSERT INTO paths (id, source, title, joined_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
+        [id, source, id, joined, now, now],
+      );
+    await path('mine', 'user', now);
+    await path('stoics', 'curated', null);
+    expect(await countFollowedPaths(db)).toBe(0);
+    expect(await hasRoomForPath(db, false)).toBe(true);
+    await path('classics', 'curated', now);
+    expect(await countFollowedPaths(db)).toBe(1);
+    expect(await hasRoomForPath(db, false)).toBe(false);
+    expect(await hasRoomForPath(db, true)).toBe(true);
   });
 });

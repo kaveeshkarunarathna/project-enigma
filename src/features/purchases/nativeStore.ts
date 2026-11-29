@@ -2,7 +2,9 @@ import type * as ExpoIap from 'expo-iap';
 
 import { productById, type Owned, type Product } from '@/domain/purchases';
 
-import type { BuyOutcome, Store } from './store';
+import { periodDays } from '@/domain/plus';
+
+import type { BuyOutcome, Price, Store } from './store';
 
 type IapProduct = ExpoIap.Product;
 type Purchase = ExpoIap.Purchase;
@@ -145,12 +147,10 @@ export function createNativeStore(
       } catch {
         return {};
       }
-      const out: Record<string, string> = {};
+      const out: Record<string, Price> = {};
       for (const p of products) {
         const item = catalogue.get(p.id);
-        if (!item) continue;
-        const offer = 'subscriptionOffers' in item ? item.subscriptionOffers?.[0] : undefined;
-        out[p.id] = offer?.displayPrice ?? item.displayPrice;
+        if (item) out[p.id] = priceOf(item);
       }
       return out;
     },
@@ -174,17 +174,13 @@ export function createNativeStore(
       });
       try {
         if (product.kind === 'subscription') {
-          const offers =
-            'subscriptionOffers' in item
-              ? (item.subscriptionOffers ?? [])
-                  .filter((o) => o.offerTokenAndroid)
-                  .map((o) => ({ sku: product.id, offerToken: o.offerTokenAndroid as string }))
-              : [];
+          const offer = bestOffer(item);
+          const offers = offer?.offerTokenAndroid ? [{ sku: product.id, offerToken: offer.offerTokenAndroid }] : [];
           await iap.requestPurchase({
             type: 'subs',
             request: {
               apple: { sku: product.id },
-              google: { skus: [product.id], subscriptionOffers: offers.slice(0, 1) },
+              google: { skus: [product.id], subscriptionOffers: offers },
             },
           });
         } else {
@@ -220,6 +216,40 @@ export function createNativeStore(
       }
     },
   };
+}
+
+type Offer = NonNullable<ExpoIap.ProductAndroid['subscriptionOffers']>[number];
+
+function offersOf(item: IapProduct): Offer[] {
+  return ('subscriptionOffers' in item ? (item.subscriptionOffers ?? []) : []).filter(
+    (o) => o.offerTokenAndroid || item.platform === 'ios',
+  );
+}
+
+/** Free days at the start of an offer, if its first phase costs nothing. */
+function trialDaysOf(offer: Offer): number | undefined {
+  const first = offer.pricingPhasesAndroid?.pricingPhaseList?.[0];
+  if (first && first.priceAmountMicros === '0') return periodDays(first.billingPeriod) ?? undefined;
+  if (offer.paymentMode === 'free-trial') return 7;
+  return undefined;
+}
+
+/**
+ * The offer to buy: a free trial when Google says this reader can have one
+ * (it only lists offers they are eligible for), else the base plan.
+ */
+function bestOffer(item: IapProduct): Offer | undefined {
+  const offers = offersOf(item);
+  return offers.find((o) => trialDaysOf(o)) ?? offers.find((o) => !o.pricingPhasesAndroid?.pricingPhaseList?.length || o.pricingPhasesAndroid.pricingPhaseList.length === 1) ?? offers[0];
+}
+
+function priceOf(item: IapProduct): Price {
+  const offer = bestOffer(item);
+  if (!offer) return { price: item.displayPrice };
+  const phases = offer.pricingPhasesAndroid?.pricingPhaseList ?? [];
+  // The recurring price is the last phase; before it may come a trial.
+  const recurring = phases.length ? phases[phases.length - 1].formattedPrice : offer.displayPrice;
+  return { price: recurring || item.displayPrice, trialDays: trialDaysOf(offer) };
 }
 
 function friendly(error: Partial<PurchaseError> | undefined): string {

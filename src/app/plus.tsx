@@ -1,38 +1,42 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Glass } from '@/components/Glass';
 import { Pressable } from '@/components/Pressable';
-import { Screen } from '@/components/Screen';
+import { goBack, Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
 import { SupporterStar } from '@/components/SupporterStar';
 import { Text } from '@/components/Text';
 import { whisper } from '@/components/motion/Whisper';
 import { useDb } from '@/data/DataProvider';
 import { buyProduct, restorePurchases } from '@/data/supporter';
+import { isPlusFeature, PLUS_FEATURES, PLUS_LIST } from '@/domain/plus';
 import { ALL_PRODUCTS, PRODUCTS, TIPS, productById, supporterSince, type Product } from '@/domain/purchases';
 import { getStore } from '@/features/purchases/getStore';
-import type { BuyOutcome } from '@/features/purchases/store';
+import type { BuyOutcome, Price } from '@/features/purchases/store';
 import { useSupporter } from '@/features/purchases/supporter';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 
-const PLANS: Product[] = [PRODUCTS.lifetime, PRODUCTS.yearly, PRODUCTS.monthly];
+const PLANS: Product[] = [PRODUCTS.yearly, PRODUCTS.lifetime, PRODUCTS.monthly];
 
 const STORE_NAME = Platform.OS === 'ios' ? 'the App Store' : 'Google Play';
 
 /**
- * Support Stellibria. A calm page, reached only from Settings: what support
- * pays for, the three ways to support, a tip jar and restore. Nothing that
- * is free is ever behind it, and it never asks twice.
+ * Stellibria Plus. Opened from Settings, or when a reader taps something
+ * Plus unlocks (then `feature` says which, and it leads). Calm: one starlight
+ * button, a plain list of what Plus adds, what stays free, and an easy way out.
  */
-export default function SupporterScreen() {
+export default function PlusScreen() {
   const db = useDb();
   const store = getStore();
+  const params = useLocalSearchParams<{ feature?: string }>();
+  const feature = isPlusFeature(params.feature) ? params.feature : null;
   const { supporter, active } = useSupporter();
-  const [prices, setPrices] = useState<Record<string, string>>({});
-  const [chosen, setChosen] = useState<string>(PRODUCTS.lifetime.id);
+  const [prices, setPrices] = useState<Record<string, Price>>({});
+  const [chosen, setChosen] = useState<string>(PRODUCTS.yearly.id);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -47,8 +51,12 @@ export default function SupporterScreen() {
   const lifetime = supporter.via === 'lifetime';
   const current = active ? supporter.productId : null;
   const plans = PLANS.filter((p) => !(lifetime && p.kind === 'subscription'));
-  const chosenPlan = productById(chosen) ?? PRODUCTS.lifetime;
-  const price = (p: Product) => prices[p.id] ?? (store?.kind === 'dev' ? p.fallbackPrice : null);
+  const chosenPlan = productById(chosen) ?? PRODUCTS.yearly;
+  const priceOf = (p: Product): Price | null =>
+    prices[p.id] ?? (store?.kind === 'dev' ? { price: p.fallbackPrice, trialDays: p.fallbackTrialDays } : null);
+  const chosenPrice = priceOf(chosenPlan);
+  // A trial is only for someone who has never had Plus through a subscription.
+  const trial = !active && chosenPlan.kind === 'subscription' ? chosenPrice?.trialDays : undefined;
 
   async function buy(product: Product) {
     if (!store || busy) return;
@@ -57,8 +65,10 @@ export default function SupporterScreen() {
     try {
       const outcome = await buyProduct(db, store, product);
       const message = describe(outcome, product);
-      if (outcome.status === 'purchased') whisper(message);
-      else setNote(message);
+      if (outcome.status === 'purchased') {
+        whisper(message);
+        if (feature && product.kind !== 'tip') goBack();
+      } else setNote(message);
     } finally {
       setBusy(null);
     }
@@ -72,56 +82,74 @@ export default function SupporterScreen() {
     setBusy(null);
     setNote(
       result === 'restored'
-        ? 'Your support is back on this phone.'
+        ? 'Plus is back on this phone.'
         : result === 'nothing'
-          ? `Nothing to restore on this ${STORE_NAME} account. Tips are thank-yous, so they are not restored.`
+          ? `No Plus on this ${STORE_NAME} account. Tips are thank-yous, so they are not restored.`
           : `${STORE_NAME} cannot be reached right now. Please try again when you are online.`,
     );
   }
 
+  const label =
+    busy === chosenPlan.id
+      ? 'Opening…'
+      : current === chosenPlan.id
+        ? 'You have this'
+        : trial
+          ? `Start ${trial} days free`
+          : chosenPrice
+            ? `Get Plus for ${chosenPrice.price}${per(chosenPlan)}`
+            : 'Get Plus';
+
   return (
-    <Screen back title="Support Stellibria" caption="Everything you use today stays free, always.">
+    <Screen
+      back
+      title="Stellibria Plus"
+      caption={active ? 'Thank you for reading with Plus.' : 'Go further with your reading.'}>
       {active ? (
         <Glass style={styles.thanks}>
           <SupporterStar size={44} />
           <View style={styles.flex}>
-            <Text variant="heading">Thank you</Text>
+            <Text variant="heading">You have Plus</Text>
             <Text tone="mist">
-              {[
-                lifetime ? 'You support Stellibria for life' : 'You support Stellibria',
-                supporterSince(supporter),
-              ]
+              {[lifetime ? 'For good' : 'Every feature is open', supporterSince(supporter)]
                 .filter(Boolean)
                 .join(', ')}
-              . Your star is in the sky.
+              . Thank you for keeping Stellibria going.
             </Text>
           </View>
         </Glass>
+      ) : feature ? (
+        <Glass style={styles.lead}>
+          <Text variant="heading">{PLUS_FEATURES[feature].title}</Text>
+          <Text tone="mist">{PLUS_FEATURES[feature].line}</Text>
+        </Glass>
       ) : null}
 
-      <Text variant="prose" style={styles.letter}>
-        Stellibria is made by one person, in Sri Lanka. There are no ads, and nothing about your reading
-        ever leaves your phone, so the only thing that keeps it going is readers who choose to help. If it
-        has helped you read, you can help it grow.
-      </Text>
+      <Section title="Plus adds">
+        {PLUS_LIST.filter((f) => f !== feature || active).map((f) => (
+          <Perk key={f} title={PLUS_FEATURES[f].title} line={PLUS_FEATURES[f].line} />
+        ))}
+        <Perk title="A star in your sky" line="A small star beside your sky, and first go at new sky colours." />
+      </Section>
 
-      <Section title="What your support does">
-        <Perk text="Keeps Stellibria free of ads, and free for every reader." />
-        <Perk text="Puts a supporter star in your sky, and a thank-you in Settings." />
-        <Perk text="Lets you walk new paths and try new sky colours first, before everyone." />
-        <Perk text="Never locks anything. Every feature you have now stays free." />
+      <Section title="Always free">
+        <Text tone="mist" style={styles.free}>
+          The Lamp and your pages, the Sky, the Moon Log, the journal with its nightly questions, and backups.
+          No ads, no account, and your reading never leaves your phone, with or without Plus.
+        </Text>
       </Section>
 
       {!store ? (
-        <Text tone="mist">{`Supporting Stellibria works in the app from ${STORE_NAME}.`}</Text>
+        <Text tone="mist">{`Plus is bought in the app from ${STORE_NAME}.`}</Text>
       ) : lifetime ? null : (
-        <Section title="Choose how">
+        <Section title="Choose a plan">
           <View style={styles.plans} accessibilityRole="radiogroup">
             {plans.map((p) => (
               <Plan
                 key={p.id}
                 product={p}
-                price={price(p)}
+                price={priceOf(p)}
+                trialOffered={!active}
                 selected={chosen === p.id}
                 yours={current === p.id}
                 onPress={() => setChosen(p.id)}
@@ -129,24 +157,19 @@ export default function SupporterScreen() {
             ))}
           </View>
           <View style={styles.action}>
-            <Button
-              label={
-                busy === chosenPlan.id
-                  ? 'Opening…'
-                  : current === chosenPlan.id
-                    ? 'You support this way'
-                    : price(chosenPlan)
-                      ? `Support for ${price(chosenPlan)}${per(chosenPlan)}`
-                      : 'Support Stellibria'
-              }
-              disabled={!!busy || current === chosenPlan.id}
-              onPress={() => buy(chosenPlan)}
-            />
+            <Button label={label} disabled={!!busy || current === chosenPlan.id} onPress={() => buy(chosenPlan)} />
           </View>
-          {chosenPlan.kind === 'subscription' ? (
-            <Text variant="caption">
-              {`Renews through ${STORE_NAME} until you cancel. You can cancel any time in ${STORE_NAME}, and nothing changes in your sky.`}
-            </Text>
+          <Text variant="caption">
+            {chosenPlan.kind === 'lifetime'
+              ? 'One payment. Plus stays yours, on every phone with your store account.'
+              : trial && chosenPrice
+                ? `Free for ${trial} days, then ${chosenPrice.price}${per(chosenPlan)}. Cancel in ${STORE_NAME} before the trial ends and you pay nothing.`
+                : `Renews through ${STORE_NAME} until you cancel. Cancel any time in ${STORE_NAME}.`}
+          </Text>
+          {feature ? (
+            <Pressable accessibilityRole="button" haptic={false} onPress={goBack} style={styles.link}>
+              <Text tone="mist">Not now</Text>
+            </Pressable>
           ) : null}
         </Section>
       )}
@@ -159,12 +182,12 @@ export default function SupporterScreen() {
 
       {store ? (
         <Section title="Leave a tip">
-          <Text tone="mist" style={styles.tipNote}>
-            A one-off thank you, as often or as rarely as you like. It does not change anything in the app.
+          <Text tone="mist" style={styles.free}>
+            A one-off thank you to the maker, as often or as rarely as you like. Tips do not unlock Plus.
           </Text>
           <View style={styles.tips}>
             {TIPS.map((t) => (
-              <Tip key={t.id} product={t} price={price(t)} busy={busy === t.id} onPress={() => buy(t)} />
+              <Tip key={t.id} product={t} price={priceOf(t)?.price ?? null} busy={busy === t.id} onPress={() => buy(t)} />
             ))}
           </View>
           {supporter.tips > 0 ? (
@@ -190,7 +213,7 @@ export default function SupporterScreen() {
             </Pressable>
           ) : null}
           <Text variant="caption">
-            {`Payments are handled by ${STORE_NAME}. Stellibria never sees your card, your name or your email, and there is no account: your support is linked to your ${STORE_NAME} account, so Restore purchases brings it back on a new phone.`}
+            {`Payments are handled by ${STORE_NAME}. Stellibria never sees your card, your name or your email, and there is no account: Plus is linked to your ${STORE_NAME} account, so Restore purchases brings it back on a new phone.`}
           </Text>
           {store.kind === 'dev' ? (
             <Text variant="caption" tone="aurora">
@@ -206,9 +229,9 @@ export default function SupporterScreen() {
 function describe(outcome: BuyOutcome, product: Product): string {
   switch (outcome.status) {
     case 'purchased':
-      return product.kind === 'tip' ? 'Thank you for the tip' : 'Thank you for supporting Stellibria';
+      return product.kind === 'tip' ? 'Thank you for the tip' : 'Plus is open. Thank you';
     case 'pending':
-      return `Waiting for your payment to clear with ${STORE_NAME}. Your star appears as soon as it does.`;
+      return `Waiting for your payment to clear with ${STORE_NAME}. Plus opens as soon as it does.`;
     case 'cancelled':
       return 'No purchase was made.';
     case 'owned':
@@ -222,15 +245,16 @@ function per(p: Product): string {
   return p.period === 'year' ? ' a year' : p.period === 'month' ? ' a month' : '';
 }
 
-function Perk({ text }: { text: string }) {
+function Perk({ title, line }: { title: string; line: string }) {
   return (
     <View style={styles.perk}>
       <View style={styles.perkStar}>
         <SupporterStar size={18} dim />
       </View>
-      <Text tone="mist" style={styles.flex}>
-        {text}
-      </Text>
+      <View style={styles.flex}>
+        <Text>{title}</Text>
+        <Text variant="caption">{line}</Text>
+      </View>
     </View>
   );
 }
@@ -238,22 +262,25 @@ function Perk({ text }: { text: string }) {
 function Plan({
   product,
   price,
+  trialOffered,
   selected,
   yours,
   onPress,
 }: {
   product: Product;
-  price: string | null;
+  price: Price | null;
+  trialOffered: boolean;
   selected: boolean;
   yours: boolean;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
+  const trial = trialOffered && product.kind === 'subscription' ? price?.trialDays : undefined;
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${product.name}${price ? `, ${price}${per(product)}` : ''}${yours ? ', yours' : ''}`}
+      accessibilityLabel={`${product.name}${price ? `, ${price.price}${per(product)}` : ''}${trial ? `, ${trial} days free` : ''}${yours ? ', yours' : ''}`}
       onPress={onPress}>
       <View
         style={[
@@ -265,12 +292,12 @@ function Plan({
         ]}>
         <View style={styles.flex}>
           <Text variant="heading">{yours ? `${product.name} · yours` : product.name}</Text>
-          <Text variant="caption">{product.line}</Text>
+          <Text variant="caption">{trial ? `${trial} days free. ${product.line}` : product.line}</Text>
         </View>
         {price ? (
           <View style={styles.price}>
-            <Text>{price}</Text>
-            {product.period ? <Text variant="caption">{`a ${product.period}`}</Text> : <Text variant="caption">once</Text>}
+            <Text>{price.price}</Text>
+            <Text variant="caption">{product.period ? `a ${product.period}` : 'once'}</Text>
           </View>
         ) : null}
       </View>
@@ -311,9 +338,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   thanks: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
-  letter: { maxWidth: 520 },
+  lead: { gap: space.xs, padding: space.lg },
   perk: { flexDirection: 'row', gap: space.md, paddingVertical: space.sm, alignItems: 'flex-start' },
   perkStar: { paddingTop: 3 },
+  free: { paddingTop: space.sm },
   plans: { gap: space.sm, paddingTop: space.md },
   plan: {
     flexDirection: 'row',
@@ -325,7 +353,6 @@ const styles = StyleSheet.create({
   },
   price: { alignItems: 'flex-end' },
   action: { paddingVertical: space.md },
-  tipNote: { paddingTop: space.sm },
   tips: { flexDirection: 'row', gap: space.sm, paddingVertical: space.md },
   tipWrap: { flex: 1 },
   tip: {

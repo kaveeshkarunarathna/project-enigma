@@ -17,6 +17,7 @@ import { formatIsbn, toIsbn13 } from '@/domain/isbn';
 import { CatalogError, coverUrl, lookupIsbn, type EditionBook } from '@/services/openLibrary';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
+import { useFreeLimits } from '@/features/purchases/supporter';
 
 type State =
   | { name: 'scanning' }
@@ -32,6 +33,7 @@ type State =
  */
 export default function BarcodeScreen() {
   const db = useDb();
+  const { roomForBook } = useFreeLimits();
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ isbn?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
@@ -70,6 +72,7 @@ export default function BarcodeScreen() {
   async function add(book: EditionBook, status: BookStatus) {
     setBusy(true);
     try {
+      if (!(await roomForBook())) return;
       const saved = await addBook(db, {
         isbn: book.isbn,
         olWorkKey: book.workKey,

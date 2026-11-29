@@ -5,8 +5,9 @@
  * from what the store says the reader owns, and how long that state can be
  * trusted offline. The store layer is in `src/features/purchases/`.
  *
- * Rule: nothing that is free today is ever moved behind a purchase. Being a
- * supporter is a thank-you, not a key.
+ * Stellibria is freemium: the core is free, and Stellibria Plus (lifetime or
+ * a subscription) unlocks the rest. What Plus unlocks is in `plus.ts`.
+ * "Supporter" in the code means a reader who has Plus.
  */
 
 export type ProductKind = 'lifetime' | 'subscription' | 'tip';
@@ -23,29 +24,32 @@ export type Product = {
   fallbackPrice: string;
   /** For subscriptions: how often it renews. */
   period?: 'month' | 'year';
+  /** Free days before the first payment, when the store offers a trial. The store's offer wins. */
+  fallbackTrialDays?: number;
 };
 
 export const PRODUCTS = {
   lifetime: {
-    id: 'stellibria.lifetime',
+    id: 'stellibria.plus.lifetime',
     kind: 'lifetime',
     name: 'Lifetime',
-    line: 'Once, and Stellibria is yours to keep supporting forever.',
+    line: 'Pay once, and Plus is yours for good.',
     fallbackPrice: '$24.99',
   },
   yearly: {
-    id: 'stellibria.supporter.yearly',
+    id: 'stellibria.plus.yearly',
     kind: 'subscription',
     name: 'Yearly',
-    line: 'A little each year. Stop whenever you like.',
+    line: 'The best value. Cancel any time.',
     fallbackPrice: '$14.99',
     period: 'year',
+    fallbackTrialDays: 7,
   },
   monthly: {
-    id: 'stellibria.supporter.monthly',
+    id: 'stellibria.plus.monthly',
     kind: 'subscription',
     name: 'Monthly',
-    line: 'A little each month. Stop whenever you like.',
+    line: 'Month by month. Cancel any time.',
     fallbackPrice: '$1.99',
     period: 'month',
   },

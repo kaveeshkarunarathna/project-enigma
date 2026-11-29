@@ -1,5 +1,8 @@
 import type { Owned, Product } from '@/domain/purchases';
 
+/** A product's price as the store shows it, with a free trial when one is offered. */
+export type Price = { price: string; trialDays?: number };
+
 /** How one purchase attempt ended. */
 export type BuyOutcome =
   | { status: 'purchased'; purchasedAt: string }
@@ -24,7 +27,7 @@ export interface Store {
   /** Opens the connection. False when the store cannot be reached. */
   connect(): Promise<boolean>;
   /** Local prices by product id, as the store shows them. Missing ids are not on sale. */
-  prices(products: Product[]): Promise<Record<string, string>>;
+  prices(products: Product[]): Promise<Record<string, Price>>;
   buy(product: Product): Promise<BuyOutcome>;
   /**
    * Everything the reader owns now (lifetime and live subscriptions, never
