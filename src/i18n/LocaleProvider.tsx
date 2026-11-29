@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
+import { notifyChanged } from '@/data/live';
+
 import { applyLanguagePreference, currentLanguage, i18n } from './index';
 import type { Language } from './languages';
 
@@ -15,7 +17,11 @@ export function LocaleProvider({ preference, children }: { preference: string | 
   const [language, setLanguage] = useState(currentLanguage);
 
   useEffect(() => {
-    const onChange = () => setLanguage(currentLanguage());
+    const onChange = () => {
+      setLanguage(currentLanguage());
+      // Curated paths are translated as they are read, so read them again.
+      notifyChanged('paths');
+    };
     i18n.on('languageChanged', onChange);
     return () => i18n.off('languageChanged', onChange);
   }, []);

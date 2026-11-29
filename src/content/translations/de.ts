@@ -1,0 +1,181 @@
+import type { CuratedTranslation } from './types';
+
+/** German (draft, needs a native speaker's read). Informal "du". */
+export const de: CuratedTranslation = {
+  prompts: {
+    'any-01': 'Welcher Satz hat dich heute Abend innehalten lassen? Was, glaubst du, hat er mit dir gemacht?',
+    'any-02': 'Wenn du einer Figur eine einzige Frage stellen könntest: Wem, und was würdest du fragen?',
+    'any-03': 'Was hast du heute Abend erwartet, das dann nicht passiert ist?',
+    'any-04': 'Beschreib den Raum, den du dir beim Lesen vorgestellt hast. Woher kamen diese Einzelheiten?',
+    'any-05': 'Wer in deinem Leben würde dieses Buch am besten verstehen? Warum gerade diese Person?',
+    'any-06': 'Was fällt dir jetzt auf, das dir am Anfang dieses Buchs nicht aufgefallen ist?',
+    'any-07': 'Mit welcher Figur bist du am wenigsten einverstanden? Versuch einen Moment lang, ihre Seite zu vertreten.',
+    'any-08': 'Wie hast du dich gefühlt, als du das Buch heute Abend zugeklappt hast, in einem Wort? Woher kommt dieses Wort?',
+    'any-09': 'Was hättest du in der Szene, die du gerade gelesen hast, anders gemacht?',
+    'any-10': 'Gibt es eine Frage, die dieses Buch immer wieder stellt, ohne sie laut auszusprechen?',
+    'any-11': 'Was hat dich heute Abend weiterlesen lassen, und sei es nur ein paar Seiten?',
+    'any-12': 'Wenn dieses Kapitel ein Ort wäre, den du besuchen könntest: Würdest du hingehen? Würdest du bleiben?',
+    'any-13': 'Schreib ein Wort von heute Abend auf, das du öfter benutzen möchtest, und warum.',
+    'any-14': 'Was hat dich dieses Buch bisher über Geduld gelehrt?',
+    'any-15': 'Welches kleine Detail hat der Autor wohl absichtlich gesetzt? Wofür könnte es da sein?',
+    'any-16': 'Was würdest du dir auf Seite eins sagen, jetzt wo du hier bist?',
+    'any-17': 'Hat dich heute Abend etwas an eine Erinnerung denken lassen? Schreib ein paar Zeilen darüber.',
+    'any-18': 'Was war das Mutigste, das jemand auf den Seiten von heute Abend getan hat? War es laut oder leise?',
+    'any-19': 'Welcher Teil fühlte sich am wahrsten an, auch wenn die Geschichte erfunden ist?',
+    'any-20': 'Wenn du dieses Buch jetzt für immer weglegen würdest, was würdest du vermissen?',
+
+    'phi-01': 'Nimm einen Gedanken von heute Abend und prüf ihn an einem gewöhnlichen Tag von dir. Hält er stand?',
+    'phi-02': 'Was würde sich an deiner Woche ändern, wenn du den Gedanken von heute Abend ganz und gar glauben würdest?',
+    'phi-03': 'Wo liegt der Autor deiner Meinung nach falsch, oder ist sich zumindest zu sicher?',
+    'phi-04': 'Schreib den wichtigsten Gedanken von heute Abend in einem Satz auf, den ein Zwölfjähriger versteht.',
+    'phi-05': 'Was liegt morgen in deiner Hand, und was nicht?',
+    'phi-06': 'Welche deiner Gewohnheiten würde dieser Autor loben? Welche würde er infrage stellen?',
+    'phi-07': 'Wie sieht ein gutes Leben aus, nach den Seiten von heute Abend? Siehst du das auch so?',
+    'phi-08': 'Benenne ein Gefühl, das du heute hattest. Wie würde dieser Denker es beschreiben?',
+    'phi-09': 'Welche Frage würdest du diesem Autor stellen, wenn ihr euch auf einen Kaffee treffen würdet?',
+    'phi-10': 'Gibt es etwas, das du hingenommen hast, ohne nach dem Warum zu fragen? Frag jetzt.',
+
+    'cla-01': 'Was auf den Seiten von heute Abend wirkt alt, und was könnte genauso heute passieren?',
+    'cla-02': 'Warum, glaubst du, haben Menschen dieses Buch so lange lebendig gehalten?',
+    'cla-03': 'Welche Figur würde heute am besten in deine Stadt passen? Was würde sie als Erstes tun?',
+    'cla-04': 'Was scheint dieses Buch über die Liebe zu glauben, oder über Geld?',
+    'cla-05': 'Gab es heute Abend eine langsame Stelle? Worauf könnte sie dich vorbereiten?',
+    'cla-06': 'Wer hat in dieser Geschichte die Macht, und wie hält er sie fest?',
+    'cla-07': 'Wenn du die Szene von heute Abend für einen Film umschreiben würdest, was würdest du behalten und was streichen?',
+    'cla-08': 'Was hat dich daran überrascht, wie die Menschen in diesem Buch miteinander sprechen?',
+    'cla-09': 'Welche Regel dieser Welt würdest du am liebsten brechen?',
+    'cla-10': 'Wovor, glaubst du, hatte der Autor Angst, als er das schrieb?',
+
+    'fan-01': 'Was kostet Magie in dieser Welt? Ist der Preis gerecht?',
+    'fan-02': 'Welchen Ort dieser Welt würdest du zuerst besuchen, und was würdest du mitnehmen?',
+    'fan-03': 'Welches echte Problem versteckt sich in diesem erfundenen?',
+    'fan-04': 'Wer ist die gewöhnlichste Person in dieser Geschichte? Warum könnte gerade sie am meisten zählen?',
+    'fan-05': 'Wenn du einen kleinen Zauber für deinen Alltag hättest, welcher wäre es?',
+    'fan-06': 'Was bedeutet Zuhause für die Figuren bis jetzt?',
+    'fan-07': 'Welches Ungeheuer oder welchen Bösewicht verstehst du ein bisschen zu gut?',
+    'fan-08': 'An welche alte Geschichte oder welchen Mythos erinnert dich das Kapitel von heute Abend?',
+    'fan-09': 'Was würdest du dich weigern zu tun, selbst um diese Welt zu retten?',
+    'fan-10': 'Zeichne eine schnelle Karte in Worten: Was liegt nördlich von dort, wo die Geschichte gerade ist?',
+
+    'sci-01': 'Welche Erfindung aus diesem Buch hättest du gern, und welche würde dir Angst machen?',
+    'sci-02': 'Was trifft diese Zukunft über Menschen, auch wenn die Technik nicht stimmt?',
+    'sci-03': 'Wenn diese Welt in fünfzig Jahren Wirklichkeit wäre, welche kleine Sache würdest du heute tun?',
+    'sci-04': 'Wer bleibt in dieser Zukunft außen vor? Was würde diese Person dazu sagen?',
+    'sci-05': 'Welche Frage über das Menschsein stellt das Kapitel von heute Abend?',
+    'sci-06': 'Welche Regel dieser Welt würde deinen Alltag am meisten verändern?',
+    'sci-07': 'Ist dieses Buch hoffnungsvoll, oder warnt es dich? Woran siehst du das?',
+    'sci-08': 'Beschreib ein Geräusch aus dieser Welt, das du dir vorstellst, das im Buch aber nie vorkommt.',
+    'sci-09': 'Was von heute würdest du am meisten vermissen, wenn du in dieser Zukunft lebtest?',
+    'sci-10': 'Welcher Figur würdest du ein Raumschiff anvertrauen? Welcher nicht?',
+  },
+  paths: {
+    stoics: {
+      version: 1,
+      title: 'Erste Schritte mit den Stoikern',
+      subtitle: 'Ruhige, praktische Philosophie für gewöhnliche Tage',
+      description:
+        'Vier Bücher von Denkern, die darüber geschrieben haben, was wir in der Hand haben und was nicht. Kurze Kapitel, leicht jeden Abend ein Stück zu lesen.',
+      notes: [
+        'Ein Handbüchlein, das du an einem Abend schaffst. Die Gedanken, auf denen der Rest des Pfads aufbaut.',
+        'Ein kurzer Essay über die Zeit und wie wir sie verbringen. Ein guter zweiter Stern.',
+        'Private Notizen, die ein Kaiser an sich selbst schrieb. Lies jeden Abend ein paar; es gibt keine Handlung, die du verlieren könntest.',
+        'Briefe an einen Freund, warm und praktisch. Jeder steht für sich.',
+      ],
+    },
+    'big-questions': {
+      version: 1,
+      title: 'Die Fragen, mit denen alles begann',
+      subtitle: 'Wo die westliche Philosophie beginnt, und wohin sie geht',
+      description:
+        'Von einem Prozess im alten Athen bis zu einem Roman über ein Mädchen, das rätselhafte Briefe bekommt: Dieser Pfad führt durch die Fragen, die Menschen nie aufgehört haben zu stellen.',
+      notes: [
+        'Sokrates spricht vor seinem eigenen Gericht. Kurz, dramatisch und die beste Tür zur Philosophie.',
+        'Ein klarer, freundlicher Führer durch die großen Fragen, geschrieben für Einsteiger.',
+        'Sechs kurze Meditationen, die eine einzige Sache suchen, deren wir sicher sein können.',
+        'Ein Abendessen, bei dem die Gäste der Reihe nach über die Liebe sprechen.',
+        'Ein Roman, der den ganzen Pfad zusammenführt. Lass dir Zeit damit.',
+      ],
+    },
+    'short-classics': {
+      version: 1,
+      title: 'Kurze Klassiker für lange Abende',
+      subtitle: 'Berühmte Bücher, die du in ein, zwei Wochen schaffst',
+      description:
+        'Klassiker sind weniger einschüchternd, wenn sie kurz sind. Jedes dieser Bücher liest sich in einer Handvoll Abende, und jedes hinterlässt Spuren.',
+      notes: [
+        'Seltsam vom ersten Satz an und nur ein paar Abende lang.',
+        'Einfache Sätze, ein langer Kampf und vieles, was ungesagt bleibt.',
+        'Freundschaft und Hoffnung, fast wie ein Theaterstück erzählt.',
+        'Ein kurzer Roman, der fragt, was ein gut gelebtes Leben ausmacht. Ein sanfter Einstieg in Tolstoi.',
+        'Eine schnelle, witzige Reise, die sich über bequemen Optimismus lustig macht.',
+      ],
+    },
+    'great-novels': {
+      version: 1,
+      title: 'Hinein in die großen Romane',
+      subtitle: 'Fünf lange Klassiker, ein Stern nach dem anderen',
+      description:
+        'Für die Zeit, wenn du bereit für dickere Bücher bist. Der Pfad beginnt mit dem kürzesten und führt zu einem der längsten. Nimm dir so viele Abende, wie du brauchst.',
+      notes: [
+        'Von einer Neunzehnjährigen geschrieben und noch immer beunruhigend. Das kürzeste der fünf.',
+        'Scharfe, witzige Gespräche. Lies die Dialoge in deinem Kopf laut.',
+        'Eine Erzählerin, die direkt zu dir spricht, und ein Haus voller Geheimnisse.',
+        'Ein angespanntes Buch, das im Kopf eines gequälten Menschen lebt.',
+        'Der längste Stern dieses Pfads. Viele kurze Kapitel machen es leichter, als es aussieht.',
+      ],
+    },
+    'other-worlds': {
+      version: 1,
+      title: 'Türen in andere Welten',
+      subtitle: 'Fantasy, die mit einer Tür, einem Schrank oder einer Karte beginnt',
+      description:
+        'Geschichten, in denen gewöhnliche Menschen anderswohin gelangen. Ein kurzer, unheimlicher Anfang, dann Kleiderschränke, Zauberer und ein sehr widerwilliger Held.',
+      notes: [
+        'Eine kurze, unheimliche Geschichte über eine Tür, die besser geschlossen bliebe.',
+        'Eine klassische Tür in ein anderes Land. Schnell gelesen und leicht zu lieben.',
+        'Ein junger Zauberer lernt, dass Macht ihren Preis hat. Still, tief und wunderschön geschrieben.',
+        'Ein gemütlicher Held, der auf eine lange Reise gezogen wird. Der perfekte Abschluss dieses Pfads.',
+      ],
+    },
+    'myths-retold': {
+      version: 1,
+      title: 'Mythen neu erzählt',
+      subtitle: 'Alte Götter und Helden, für heute neu erzählt',
+      description:
+        'Heutige Autorinnen und Autoren kehren zu den ältesten Geschichten zurück. Beginne mit kurzen Erzählungen und folge dann einigen Leben, die die Mythen im Hintergrund ließen.',
+      notes: [
+        'Kurze Geschichten, eine pro Abend. Götter, die schlau, töricht und sehr menschlich sind.',
+        'Ein berühmter Krieg, erzählt durch eine enge Freundschaft.',
+        'Eine unbedeutende Göttin wird zur Hauptfigur ihrer eigenen Geschichte.',
+        'Ein alter Mythos, neu erzählt von der Schwester, der niemand zuhörte. Der nachdenklichste Stern hier.',
+      ],
+    },
+    'classic-scifi': {
+      version: 1,
+      title: 'Klassische Science-Fiction, ganz behutsam',
+      subtitle: 'Die Bücher, die uns gelehrt haben, uns die Zukunft vorzustellen',
+      description:
+        'Von einem viktorianischen Zeitreisenden bis zu einem Wüstenplaneten. Jedes Buch stellt eine große Frage über Menschen, indem es eine einzige Sache an der Welt verändert.',
+      notes: [
+        'Kurz und seltsam. Hier beginnt vieles in der Science-Fiction.',
+        'Eine Welt, die Bücher verbrennt, was ein guter Grund ist, eines zu lesen.',
+        'Zusammenhängende Kurzgeschichten, eine pro Abend, über Maschinen und die Regeln, die wir ihnen geben.',
+        'Ein kalter Planet und ein genauer Blick darauf, was wir voneinander annehmen.',
+        'Das große Werk. Eine ganze Welt aus Politik, Ökologie und Prophezeiung.',
+      ],
+    },
+    'minds-machines': {
+      version: 1,
+      title: 'Köpfe und Maschinen',
+      subtitle: 'Was es heißt zu denken, zu fühlen und ein Mensch zu sein',
+      description:
+        'Roboter, die lieber fernsehen, ein Mann, der zum Genie wird, und eine künstliche Freundin, die die Sonne beobachtet. Große Fragen, erzählt in sehr persönlichen Geschichten.',
+      notes: [
+        'Eine kurze, witzige Geschichte, erzählt von einem Sicherheitsroboter, der nur in Ruhe gelassen werden will.',
+        'Erzählt in Tagebucheinträgen, die sich verändern, während sich ihr Schreiber verändert.',
+        'Eine Detektivgeschichte, die immer wieder fragt, was jemanden echt macht.',
+        'Ein stilles, zärtliches Buch, gesehen mit den Augen einer künstlichen Freundin.',
+      ],
+    },
+  },
+};
