@@ -2,12 +2,10 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { aurora, dawn, night, ocean, rose, type Palette } from './tokens';
+import { dawn, NIGHT_PALETTES, type Palette } from './tokens';
 import type { SkyColourId } from '@/domain/skyColours';
 
 export type SchemePreference = 'system' | 'night' | 'dawn';
-
-const NIGHTS: Record<SkyColourId, Palette> = { indigo: night, aurora, rose, ocean };
 
 type Theme = {
   colors: Palette;
@@ -36,7 +34,7 @@ export function ThemeProvider({
 
   const value = useMemo<Theme>(() => {
     const scheme = preference === 'system' ? (system === 'light' ? 'dawn' : 'night') : preference;
-    return { colors: scheme === 'dawn' ? dawn : NIGHTS[skyColour], scheme, skyColour, reduceMotion };
+    return { colors: scheme === 'dawn' ? dawn : NIGHT_PALETTES[skyColour], scheme, skyColour, reduceMotion };
   }, [preference, skyColour, system, reduceMotion]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

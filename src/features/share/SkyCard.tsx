@@ -17,8 +17,10 @@ import { starColor } from '@/components/sky/StarChartView';
 import { cardSky, NAME_WIDTH as NAME_W } from '@/domain/cardSky';
 import { CARD_SIZE, CARD_WORDMARK, cardFigures, type CardShape, type CardSummary } from '@/domain/skyCard';
 import type { StarChart } from '@/domain/starChart';
+import { CARD_STYLES, FOIL_STOPS, type CardStyleId } from '@/domain/cardStyles';
+import type { SkyColourId } from '@/domain/skyColours';
 import { cardBackdrop } from '@/features/share/cardBackdrop';
-import { fontFamily, night as palette } from '@/theme/tokens';
+import { fontFamily, NIGHT_PALETTES } from '@/theme/tokens';
 
 export type CardView = ComponentRef<typeof View>;
 
@@ -35,6 +37,10 @@ type Props = {
   /** "November 2026" or "All my nights". */
   period: string;
   showTitles: boolean;
+  /** The card's look. Night is free; the others are Plus (checked by the caller). */
+  cardStyle?: CardStyleId;
+  /** The colour of the night behind a Night card. */
+  skyColour?: SkyColourId;
 };
 
 /** Where things sit on each shape, in the card's own 360-wide units. */
@@ -69,10 +75,27 @@ const W = 360;
  * joined into the constellations of their reading paths, with room between
  * them. A few numbers, and the book titles only if they turn them on. The
  * stars are vectors and the space behind them a still image, so the card can
- * be captured as a picture on any phone. Always in the night palette,
- * whatever the app's own theme.
+ * be captured as a picture on any phone. Always a night card, whatever the
+ * app's own theme: in the reader's colour of the night, or in one of the
+ * Plus styles (gold foil, a printed star chart), see `cardStyles.ts`.
  */
-export function SkyCard({ ref, shape, width, chart, from, summary, period, showTitles }: Props) {
+export function SkyCard({
+  ref,
+  shape,
+  width,
+  chart,
+  from,
+  summary,
+  period,
+  showTitles,
+  cardStyle = 'night',
+  skyColour = 'indigo',
+}: Props) {
+  // A Night card takes the ground and labels of the reader's colour of the night.
+  const look =
+    cardStyle === 'night'
+      ? { ...CARD_STYLES.night, ground: NIGHT_PALETTES[skyColour].night, muted: NIGHT_PALETTES[skyColour].mist }
+      : CARD_STYLES[cardStyle];
   const L = LAYOUT[shape];
   const H = CARD_SIZE[shape].height;
   const k = width / W;
@@ -92,8 +115,13 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
   const floor = useSvgId('cfl');
   const ceiling = useSvgId('cce');
   const vignette = useSvgId('cvg');
+  const foil = useSvgId('cfo');
 
-  const backdrop = useMemo(() => cardBackdrop(shape), [shape]);
+  const backdrop = useMemo(
+    () => (look.backdrop > 0 ? cardBackdrop(shape, skyColour) : null),
+    [shape, skyColour, look.backdrop],
+  );
+  const line = look.line === 'foil' ? `url(#${foil})` : look.line;
   const sky = useMemo(
     () => (chart ? cardSky(chart, skyBox, from, L.minZoom) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,36 +139,45 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
       accessible
       accessibilityRole="image"
       accessibilityLabel={`Your reading sky card. ${period}. ${figures.map((f) => `${f.value} ${f.unit}`).join(', ')}.`}
-      style={{ width, height, backgroundColor: palette.night, overflow: 'hidden' }}>
+      style={{ width, height, backgroundColor: look.ground, overflow: 'hidden' }}>
       {backdrop ? (
-        <Image source={{ uri: backdrop }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+        <Image
+          source={{ uri: backdrop }}
+          style={[StyleSheet.absoluteFill, { opacity: look.backdrop }]}
+          resizeMode="stretch"
+        />
       ) : null}
       <Svg width={width} height={height} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={glow} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.9} />
-            <Stop offset="0.25" stopColor="#FFFFFF" stopOpacity={0.35} />
-            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+            <Stop offset="0" stopColor={look.glow} stopOpacity={0.9} />
+            <Stop offset="0.25" stopColor={look.glow} stopOpacity={0.35} />
+            <Stop offset="1" stopColor={look.glow} stopOpacity={0} />
           </RadialGradient>
           <RadialGradient id={vignette} cx="50%" cy="42%" r="75%">
-            <Stop offset="0.55" stopColor="#0B0B22" stopOpacity={0} />
-            <Stop offset="1" stopColor="#0B0B22" stopOpacity={0.55} />
+            <Stop offset="0.55" stopColor={look.shade} stopOpacity={0} />
+            <Stop offset="1" stopColor={look.shade} stopOpacity={0.55 * look.shadeStrength} />
           </RadialGradient>
           <LinearGradient id={floor} x1="0" y1={figuresTop - 30} x2="0" y2={H} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={palette.night} stopOpacity={0} />
-            <Stop offset="0.45" stopColor={palette.night} stopOpacity={0.55} />
-            <Stop offset="1" stopColor={palette.night} stopOpacity={0.8} />
+            <Stop offset="0" stopColor={look.ground} stopOpacity={0} />
+            <Stop offset="0.45" stopColor={look.ground} stopOpacity={0.55 * look.shadeStrength} />
+            <Stop offset="1" stopColor={look.ground} stopOpacity={0.8 * look.shadeStrength} />
           </LinearGradient>
           <LinearGradient id={ceiling} x1="0" y1="0" x2="0" y2={skyBox.y} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={palette.night} stopOpacity={0.55} />
-            <Stop offset="1" stopColor={palette.night} stopOpacity={0} />
+            <Stop offset="0" stopColor={look.ground} stopOpacity={0.55 * look.shadeStrength} />
+            <Stop offset="1" stopColor={look.ground} stopOpacity={0} />
+          </LinearGradient>
+          <LinearGradient id={foil} x1="0" y1="0" x2={W} y2={H} gradientUnits="userSpaceOnUse">
+            {FOIL_STOPS.map(([offset, color]) => (
+              <Stop key={offset} offset={offset} stopColor={color} />
+            ))}
           </LinearGradient>
           <ClipPath id={clip}>
             <Rect x={skyBox.x} y={skyBox.y - 18} width={skyBox.w} height={skyBox.h + 30} />
           </ClipPath>
         </Defs>
 
-        {backdrop ? null : <Rect x={0} y={0} width={W} height={H} fill={palette.night} />}
+        {backdrop ? null : <Rect x={0} y={0} width={W} height={H} fill={look.ground} />}
         <Rect x={0} y={0} width={W} height={H} fill={`url(#${vignette})`} />
         {/* The heading, numbers and titles sit on quieter, darker sky. */}
         <Rect x={0} y={0} width={W} height={skyBox.y} fill={`url(#${ceiling})`} />
@@ -157,7 +194,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                     y1={th.ay}
                     x2={th.bx}
                     y2={th.by}
-                    stroke={palette.starlight}
+                    stroke={line}
                     strokeOpacity={0.06 * th.fog}
                     strokeWidth={5}
                     strokeLinecap="round"
@@ -168,8 +205,8 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                   y1={th.ay}
                   x2={th.bx}
                   y2={th.by}
-                  stroke={palette.starlight}
-                  strokeOpacity={o}
+                  stroke={line}
+                  strokeOpacity={look.line === 'foil' ? Math.min(1, o * 1.3) : o}
                   strokeWidth={th.joined ? 1.1 : 0.8}
                   strokeLinecap="round"
                   strokeDasharray={th.joined ? undefined : '2 4'}
@@ -178,7 +215,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             );
           })}
           {stars.map((s) => {
-            const color = s.light > 0 ? starColor(s.warmth, 0) : palette.mist;
+            const color = s.light > 0 ? (look.star === 'natural' ? starColor(s.warmth, 0) : look.star) : look.muted;
             const f = s.fog * (s.old ? 0.4 : 1);
             const core = s.light > 0 ? (0.45 + 0.55 * s.light) * f : 0.45 * f;
             const halo = s.r * (s.newest ? 7.5 : 5.5);
@@ -192,11 +229,17 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                     r={halo}
                     fill={`url(#${glow})`}
                     // The glow takes the star's own colour through a coloured disc under it.
-                    opacity={0.5 * s.light * f}
+                    opacity={0.5 * s.light * f * look.glowStrength}
                   />
                 ) : null}
                 {s.light > 0 ? (
-                  <Circle cx={s.x} cy={s.y} r={halo * 0.55} fill={color} opacity={0.1 * s.light * f} />
+                  <Circle
+                    cx={s.x}
+                    cy={s.y}
+                    r={halo * 0.55}
+                    fill={color}
+                    opacity={0.1 * s.light * f * look.glowStrength}
+                  />
                 ) : null}
                 {s.finished ? (
                   <G opacity={0.35 * f}>
@@ -207,7 +250,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                 {s.light > 0 ? (
                   <>
                     <Circle cx={s.x} cy={s.y} r={s.r} fill={color} opacity={core} />
-                    <Circle cx={s.x} cy={s.y} r={s.r * 0.42} fill="#FFF9EE" opacity={core} />
+                    <Circle cx={s.x} cy={s.y} r={s.r * 0.42} fill={look.starCore} opacity={core} />
                   </>
                 ) : (
                   <Circle
@@ -215,7 +258,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                     cy={s.y}
                     r={s.r}
                     fill="none"
-                    stroke={palette.starlight}
+                    stroke={look.ink}
                     strokeOpacity={0.5 * core}
                     strokeWidth={0.9}
                   />
@@ -224,6 +267,14 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             );
           })}
         </G>
+
+        {look.frame ? (
+          <G>
+            {/* Two fine rules, close to the edge so they clear the wordmark. */}
+            <Rect x={7} y={7} width={W - 14} height={H - 14} fill="none" stroke={look.frame} strokeWidth={0.9} opacity={0.8} />
+            <Rect x={10.5} y={10.5} width={W - 21} height={H - 21} fill="none" stroke={look.frame} strokeWidth={0.4} opacity={0.6} />
+          </G>
+        ) : null}
       </Svg>
 
       {sky?.names.map((n) => (
@@ -248,7 +299,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
               lineHeight: (n.complete ? 16 : 14) * k,
               letterSpacing: 0.3 * k,
               textAlign: 'center',
-              color: n.complete ? palette.starlight : palette.mist,
+              color: n.complete ? look.ink : look.muted,
             })}>
             {n.title}
           </Text>
@@ -258,7 +309,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
       <View style={[styles.abs, { left: 24 * k, top: L.head * k, right: 96 * k }]}>
         <Text
           allowFontScaling={false}
-          style={t({ ...label, fontSize: 10 * k, letterSpacing: 3.2 * k, color: palette.mist })}>
+          style={t({ ...label, fontSize: 10 * k, letterSpacing: 3.2 * k, color: look.muted })}>
           My reading sky
         </Text>
         <Text
@@ -269,7 +320,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             fontSize: L.title * k,
             letterSpacing: L.title * 0.2 * k,
             marginTop: 6 * k,
-            color: palette.starlight,
+            color: look.ink,
           })}>
           {period}
         </Text>
@@ -280,7 +331,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
           style={[styles.abs, styles.center, { left: 0, right: 0, top: (skyBox.y + skyBox.h * 0.42) * k }]}>
           <Text
             allowFontScaling={false}
-            style={t({ ...label, fontSize: 11 * k, letterSpacing: 3 * k, color: palette.mist })}>
+            style={t({ ...label, fontSize: 11 * k, letterSpacing: 3 * k, color: look.muted })}>
             The first star is waiting
           </Text>
         </View>
@@ -301,7 +352,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                 fontSize: L.number * k,
                 lineHeight: L.number * 1.2 * k,
                 letterSpacing: 1 * k,
-                color: palette.starlight,
+                color: look.ink,
               })}>
               {f.value}
             </Text>
@@ -313,7 +364,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                 fontSize: 9 * k,
                 letterSpacing: 1.8 * k,
                 marginTop: 2 * k,
-                color: palette.mist,
+                color: look.muted,
               })}>
               {f.unit}
             </Text>
@@ -332,7 +383,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                     height: 4 * k,
                     borderRadius: 2 * k,
                     marginRight: 10 * k,
-                    backgroundColor: palette.candlelight,
+                    backgroundColor: look.accent,
                   }}
                 />
                 <Text
@@ -343,7 +394,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                     flex: 1,
                     fontSize: 10.5 * k,
                     letterSpacing: 2 * k,
-                    color: palette.starlight,
+                    color: look.ink,
                   })}>
                   {title}
                 </Text>
@@ -355,7 +406,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             <Text
               allowFontScaling={false}
               numberOfLines={1}
-              style={t({ ...heading, fontSize: 9.5 * k, letterSpacing: 1.8 * k, color: palette.starlight })}>
+              style={t({ ...heading, fontSize: 9.5 * k, letterSpacing: 1.8 * k, color: look.ink })}>
               {summary.titles.join('  ·  ')}
             </Text>
           </View>
@@ -371,7 +422,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             letterSpacing: 6 * k,
             // Letter spacing trails the last letter; this keeps the word centred.
             paddingLeft: 6 * k,
-            color: palette.starlight,
+            color: look.ink,
             opacity: 0.85,
           })}>
           {CARD_WORDMARK}

@@ -16,7 +16,8 @@ export type PlusFeature =
   | 'meaning'
   | 'suggestions'
   | 'classics'
-  | 'skyColours';
+  | 'skyColours'
+  | 'cardStyles';
 
 /** Free limits. */
 export const FREE_LIMITS = {
@@ -60,6 +61,10 @@ export const PLUS_FEATURES: Record<PlusFeature, { title: string; line: string }>
     title: 'Colours of the night',
     line: 'Paint your sky in Aurora, Rose dusk or Deep ocean. Indigo, Night and Dawn stay free.',
   },
+  cardStyles: {
+    title: 'More ways to share your sky',
+    line: 'Share your sky as gold foil or as a printed star chart. The Night card stays free.',
+  },
 };
 
 /** The order Plus is listed on its page. */
@@ -72,6 +77,7 @@ export const PLUS_LIST: PlusFeature[] = [
   'suggestions',
   'classics',
   'skyColours',
+  'cardStyles',
 ];
 
 export function isPlusFeature(x: unknown): x is PlusFeature {

@@ -11,6 +11,7 @@ import {
   milkyStars,
   sparkleStars,
 } from '@/components/sky/Atmosphere';
+import type { SkyColourId } from '@/domain/skyColours';
 import { skyMood } from '@/domain/skyMood';
 import { CARD_SIZE, type CardShape } from '@/domain/skyCard';
 
@@ -20,23 +21,25 @@ const DENSITY = 2;
 /** How much larger than the card the nebula is drawn, so its folds are as broad as on the Sky. */
 const GAS_SCALE = 1.6;
 
-const cache = new Map<CardShape, string | null>();
+const cache = new Map<string, string | null>();
 
 /**
- * The Sky's deep space for the card, baked once per shape into a still PNG:
+ * The Sky's deep space for the card, baked once per shape and colour of the
+ * night into a still PNG:
  * the midnight gradient, the same nebula shader, the far star field and a
  * few sparkling stars, in the Sky's own colours. A plain image (not a live
  * Skia canvas) so the card can be captured on any phone. Null if it cannot
  * be drawn here; the card then keeps its plain gradient.
  */
-export function cardBackdrop(shape: CardShape): string | null {
-  if (cache.has(shape)) return cache.get(shape)!;
+export function cardBackdrop(shape: CardShape, colour: SkyColourId = 'indigo'): string | null {
+  const key = `${shape}:${colour}`;
+  if (cache.has(key)) return cache.get(key)!;
   let uri: string | null = null;
   try {
     const { width: w, height: h } = CARD_SIZE[shape];
     const pw = w * DENSITY;
     const ph = h * DENSITY;
-    const mood = skyMood(0);
+    const mood = skyMood(0, colour);
     const picture = createPicture(
       (canvas) => {
         canvas.scale(DENSITY, DENSITY);
@@ -68,6 +71,6 @@ export function cardBackdrop(shape: CardShape): string | null {
   } catch {
     uri = null;
   }
-  cache.set(shape, uri);
+  cache.set(key, uri);
   return uri;
 }

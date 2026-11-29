@@ -119,6 +119,9 @@ export const ocean: Palette = {
   glass: '26, 42, 86',
 };
 
+/** The night palette for each colour of the night. */
+export const NIGHT_PALETTES = { indigo: night, aurora, rose, ocean } as const;
+
 /** 4-point spacing scale. Side margins are always `space.gutter`. */
 export const space = {
   xs: 4,
