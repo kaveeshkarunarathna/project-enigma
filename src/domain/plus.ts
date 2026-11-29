@@ -15,7 +15,8 @@ export type PlusFeature =
   | 'scanner'
   | 'meaning'
   | 'suggestions'
-  | 'classics';
+  | 'classics'
+  | 'skyColours';
 
 /** Free limits. */
 export const FREE_LIMITS = {
@@ -55,10 +56,23 @@ export const PLUS_FEATURES: Record<PlusFeature, { title: string; line: string }>
     title: 'The free classics library',
     line: 'Read public-domain classics right in the app, kept on your phone.',
   },
+  skyColours: {
+    title: 'Colours of the night',
+    line: 'Paint your sky in Aurora, Rose dusk or Deep ocean. Indigo, Night and Dawn stay free.',
+  },
 };
 
 /** The order Plus is listed on its page. */
-export const PLUS_LIST: PlusFeature[] = ['books', 'paths', 'customPaths', 'scanner', 'meaning', 'suggestions', 'classics'];
+export const PLUS_LIST: PlusFeature[] = [
+  'books',
+  'paths',
+  'customPaths',
+  'scanner',
+  'meaning',
+  'suggestions',
+  'classics',
+  'skyColours',
+];
 
 export function isPlusFeature(x: unknown): x is PlusFeature {
   return typeof x === 'string' && x in PLUS_FEATURES;

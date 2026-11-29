@@ -32,6 +32,7 @@ import Svg, { Defs, RadialGradient, Rect as SvgRect, Stop } from 'react-native-s
 import { Crescent } from '../art/Crescent';
 import { useSvgId } from '../art/svgId';
 import { mulberry32 } from '@/domain/random';
+import type { Gas } from '@/domain/skyColours';
 import type { SkyMood } from '@/domain/skyMood';
 import { usePlane, type Explore } from '@/features/sky/depth';
 import type { Tilt } from '@/features/sky/useTilt';
@@ -52,9 +53,31 @@ const SHARP_DENSITY = Math.min(PixelRatio.get(), 2);
  * it, and very light grain. Brighter banks drift across the sky with empty
  * dark between them. Drawn once into an image at half size, then still.
  */
+/** The nebula shader's uniforms, by name. */
+export function milkyUniforms(width: number, height: number, intensity: number, gas: Gas) {
+  return {
+    size: [width, height],
+    intensity,
+    gasLow: gas.low,
+    gasHigh: gas.high,
+    gasLit: gas.lit,
+    gasWisp: gas.wisp,
+  };
+}
+
+/** The same uniforms in the order `makeShader` takes them. */
+export function milkyUniformList(width: number, height: number, intensity: number, gas: Gas): number[] {
+  return [width, height, intensity, ...gas.low, ...gas.high, ...gas.lit, ...gas.wisp];
+}
+
 export const MILKY_SKSL = Skia.RuntimeEffect.Make(`
 uniform float2 size;
 uniform float intensity;
+// The colourway's gas: low and deep, higher up, where it thickens, and its filaments.
+uniform float3 gasLow;
+uniform float3 gasHigh;
+uniform float3 gasLit;
+uniform float3 gasWisp;
 
 float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 float noise(float2 p) {
@@ -88,10 +111,9 @@ half4 main(float2 xy) {
   // Bright wisps where the gas thins into filaments.
   float ridge = 1.0 - abs(2.0 * fbm(p * 1.6 + q * 3.0 + 4.0) - 1.0);
   float fil = pow(ridge, 7.0) * bank * 0.8;
-  // Low and deep the gas is plum; where it thickens it turns lavender.
-  float3 deep = mix(float3(0.24, 0.17, 0.40), float3(0.36, 0.23, 0.44), smoothstep(0.4, 1.0, uv.y));
-  float3 lit = float3(0.66, 0.62, 0.86);
-  float3 rgb = mix(deep, lit, gas) * gas * 0.95 + float3(0.85, 0.83, 0.97) * fil * 0.5;
+  // Low and deep the gas is plum; where it thickens it turns lavender (in Indigo).
+  float3 deep = mix(gasLow, gasHigh, smoothstep(0.4, 1.0, uv.y));
+  float3 rgb = mix(deep, gasLit, gas) * gas * 0.95 + gasWisp * fil * 0.5;
   float a = clamp(gas * 0.9 + fil * 0.55, 0.0, 1.0);
   float grain = (hash(xy) - 0.5) * 0.04;
   float ga = abs(grain) * 0.5;
@@ -312,7 +334,7 @@ export function Atmosphere({
     const size = { width: Math.round(w / 2), height: Math.round(h / 2) };
     drawAsImage(
       <Fill>
-        <Shader source={MILKY_SKSL} uniforms={{ size: [size.width, size.height], intensity: mood.band }} />
+        <Shader source={MILKY_SKSL} uniforms={milkyUniforms(size.width, size.height, mood.band, mood.gas)} />
       </Fill>,
       size,
     )
@@ -323,7 +345,7 @@ export function Atmosphere({
     return () => {
       alive = false;
     };
-  }, [w, h, mood.band]);
+  }, [w, h, mood.band, mood.gas]);
 
   // One slow clock: the twinkling few soften by at most 15%, over 20 s or more.
   const clock = useSharedValue(0);

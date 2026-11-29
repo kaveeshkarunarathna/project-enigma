@@ -32,11 +32,12 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 26 | The whole sky in 3D: turn it by hand, constellations at real depth, fly to a constellation | Done |
 | 27 | The share card shows the Sky: constellations with room between them, on deep space | Done |
 | 28 | Stellibria Plus: freemium with lifetime, yearly (7-day trial) or monthly, a tip jar, restore purchases, all through the store with no account | Done (needs Play Console products to sell for real) |
+| 29 | Colours of the night (Plus): Aurora, Rose dusk and Deep ocean for the Sky and the night screens; Indigo, Night and Dawn stay free | Done |
 
 ## Later
 
 - Optional automatic cloud backup (the file backup in phase 14 covers phone changes for now)
 - A gentle, at most monthly note at reading milestones that mentions Plus (never a pop-up on launch)
-- More Plus: new sky colours, share-card styles
+- More Plus: share-card styles, alternate app icons
 - Home screen widget with tonight's moon
 - iOS App Store release

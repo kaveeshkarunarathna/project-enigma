@@ -1,6 +1,7 @@
 import type { Db } from './db';
 import { notifyChanged } from './live';
 import { DEFAULT_GOAL_MINUTES, DEFAULT_WEEKLY_TARGET } from '@/domain/moonlog';
+import type { SkyColourId } from '@/domain/skyColours';
 
 export type Settings = {
   /** Nightly Moon Log goal in minutes. */
@@ -8,6 +9,8 @@ export type Settings = {
   /** Full moons per week that complete the week. */
   weeklyTarget: number;
   scheme: 'night' | 'dawn' | 'system';
+  /** The colour of the night. Indigo is free; the others need Plus (see `shownSkyColour`). */
+  skyColour: SkyColourId;
   /** Gentle reminder time as `HH:MM`, or null when off. */
   reminderTime: string | null;
   soundOn: boolean;
@@ -18,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   goalMinutes: DEFAULT_GOAL_MINUTES,
   weeklyTarget: DEFAULT_WEEKLY_TARGET,
   scheme: 'night',
+  skyColour: 'indigo',
   reminderTime: null,
   soundOn: false,
   onboarded: false,

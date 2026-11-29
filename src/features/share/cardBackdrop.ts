@@ -7,6 +7,7 @@ import {
   FAR_TINT,
   farStars,
   MILKY_SKSL,
+  milkyUniformList,
   milkyStars,
   sparkleStars,
 } from '@/components/sky/Atmosphere';
@@ -54,7 +55,7 @@ export function cardBackdrop(shape: CardShape): string | null {
         const gas = Skia.Paint();
         // The Sky's nebula spans a screen and a half; a card is about one screen, so it shows a part of one
         // at the Sky's own scale, a little softer so the words on top stay easy to read.
-        gas.setShader(MILKY_SKSL.makeShader([w * GAS_SCALE, h * GAS_SCALE, mood.band * 0.8]));
+        gas.setShader(MILKY_SKSL.makeShader(milkyUniformList(w * GAS_SCALE, h * GAS_SCALE, mood.band * 0.8, mood.gas)));
         canvas.drawRect(Skia.XYWHRect(0, 0, w, h), gas);
         drawDots(canvas, milkyStars(w, h), BAND_TINT, 0.3);
         drawSparkles(canvas, sparkleStars(w, h));

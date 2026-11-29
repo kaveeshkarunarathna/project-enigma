@@ -22,7 +22,8 @@ Monthly. There are no ads and no account either way.
 | Barcode and title search | Search by meaning |
 | | Next stars (suggestions) |
 | | The classics library, read in the app |
-| | A star beside your sky, first go at new sky colours |
+| | Colours of the night: Aurora, Rose dusk, Deep ocean ([phase 29](29-sky-colours.md)) |
+| | A star beside your sky, first go at new colours |
 
 Limits never take away what a reader has: books already on the shelf and
 paths already followed stay. The rules and wording live in

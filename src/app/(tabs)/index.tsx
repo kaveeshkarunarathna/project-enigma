@@ -100,7 +100,7 @@ export default function SkyScreen() {
   const insets = useSafeAreaInsets();
   const { active: supporterActive } = useSupporter();
   const { width, height } = useWindowDimensions();
-  const { colors, reduceMotion } = useTheme();
+  const { colors, reduceMotion, skyColour } = useTheme();
   const { week, today } = useThisWeek();
   const { data: book, loading } = useLiveQuery(() => currentBook(db), ['books', 'sessions']);
   const { data: shelf } = useLiveQuery(() => listBooks(db), ['books']);
@@ -109,10 +109,12 @@ export default function SkyScreen() {
   const { data: lastBackup } = useLiveQuery(() => lastBackupAt(db), ['settings']);
   const path = useTonightsPath(shelf, book);
   const pace = readingPace(recent ?? [], today);
-  const [mood] = useState(() => {
-    const now = new Date();
-    return skyMood(now.getHours() + now.getMinutes() / 60);
-  });
+  // The time of night is read once when the Sky opens; the colourway can change while it is open.
+  const [openedAt] = useState(() => new Date());
+  const mood = useMemo(
+    () => skyMood(openedAt.getHours() + openedAt.getMinutes() / 60, skyColour),
+    [openedAt, skyColour],
+  );
   const isFocused = useIsFocused();
   // The sensor element is mounted on its own; worklets only ever see the two values.
   const { x: tiltX, y: tiltY, source: tiltSource } = useTilt(isFocused);

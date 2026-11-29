@@ -129,7 +129,7 @@ export default function PlusScreen() {
         {PLUS_LIST.filter((f) => f !== feature || active).map((f) => (
           <Perk key={f} title={PLUS_FEATURES[f].title} line={PLUS_FEATURES[f].line} />
         ))}
-        <Perk title="A star in your sky" line="A small star beside your sky, and first go at new sky colours." />
+        <Perk title="A star in your sky" line="A small star beside your sky, and first go at new colours." />
       </Section>
 
       <Section title="Always free">

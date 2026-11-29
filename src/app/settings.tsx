@@ -8,6 +8,7 @@ import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
 import { SupporterStar } from '@/components/SupporterStar';
+import { Swatch } from '@/components/Swatch';
 import { Text } from '@/components/Text';
 import { whisper } from '@/components/motion/Whisper';
 import { lastBackupAt, makeBackup, markBackedUp } from '@/data/backup';
@@ -18,11 +19,12 @@ import { DEFAULT_SETTINGS, getSettings, setSetting, type Settings } from '@/data
 import { daysSinceBackup } from '@/domain/backup';
 import { MEANING_DOWNLOAD_MB } from '@/domain/meaning';
 import { formatTime, REMINDER_TIMES } from '@/domain/reminders';
+import { shownSkyColour, SKY_COLOUR_COPY, SKY_COLOUR_LIST, SKY_COLOURS, type SkyColourId } from '@/domain/skyColours';
 import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { journalAsText } from '@/features/journal/exportText';
 import { cancelMeaningDownload, turnOffMeaning, turnOnMeaning, useMeaning } from '@/features/meaning/meaning';
-import { usePlusGate, useSupporter } from '@/features/purchases/supporter';
+import { usePlus, usePlusGate, useSupporter } from '@/features/purchases/supporter';
 import { remindersAllowed, syncReminders } from '@/features/reminders/reminders';
 import { space } from '@/theme/tokens';
 
@@ -114,6 +116,8 @@ export default function SettingsScreen() {
         </ChipRow>
       </Section>
 
+      <SkyColourSection chosen={settings.skyColour} />
+
       <MeaningSection />
 
       <Section title="Keep your sky safe">
@@ -157,6 +161,37 @@ function PlusSection() {
           : 'Every book, every path, your own paths, quotes from the page, search by meaning and more. Try it free for a week.'}
       </Text>
       <Link label={active ? 'Your Plus' : 'See Plus'} onPress={() => router.push('/plus')} tone="aurora" />
+    </Section>
+  );
+}
+
+function SkyColourSection({ chosen }: { chosen: SkyColourId }) {
+  const db = useDb();
+  const { plus } = usePlus();
+  const gate = usePlusGate();
+  const shown = shownSkyColour(chosen, plus);
+  return (
+    <Section title="Colour of the night">
+      <View style={styles.swatches} accessibilityRole="radiogroup">
+        {SKY_COLOUR_LIST.map((id) => {
+          const colour = SKY_COLOURS[id];
+          return (
+            <Swatch
+              key={id}
+              label={SKY_COLOUR_COPY[id].label}
+              colors={colour.swatch}
+              selected={shown === id}
+              locked={colour.plus && !plus}
+              onPress={() => (!colour.plus || gate('skyColours')) && setSetting(db, 'skyColour', id)}
+            />
+          );
+        })}
+      </View>
+      <Text variant="caption" style={styles.note}>
+        {plus
+          ? 'The Sky’s deep space, and every screen at night.'
+          : 'The Sky’s deep space, and every screen at night. Indigo is free; the others come with Plus.'}
+      </Text>
     </Section>
   );
 }
@@ -234,6 +269,7 @@ function Link({
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingVertical: space.md },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, paddingVertical: space.md },
   note: { paddingBottom: space.sm },
   link: { paddingVertical: space.md, alignSelf: 'flex-start' },
 });

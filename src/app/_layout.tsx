@@ -17,7 +17,8 @@ import { useLiveQuery } from '@/data/live';
 import { syncCuratedPaths } from '@/data/paths';
 import { listSessions } from '@/data/sessions';
 import { getSettings } from '@/data/settings';
-import { usePurchasesOnLaunch } from '@/features/purchases/supporter';
+import { shownSkyColour } from '@/domain/skyColours';
+import { usePlus, usePurchasesOnLaunch } from '@/features/purchases/supporter';
 import { syncReminders } from '@/features/reminders/reminders';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
@@ -40,13 +41,20 @@ function SettingsBridge({ children }: { children: ReactNode }) {
   const reminderTime = settings?.reminderTime;
   const latestId = latest?.[0]?.id;
   usePurchasesOnLaunch();
+  const { plus } = usePlus();
 
   useEffect(() => {
     if (settings) syncReminders(db);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, reminderTime, latestId, !!settings]);
 
-  return <ThemeProvider preference={settings?.scheme ?? 'night'}>{children}</ThemeProvider>;
+  return (
+    <ThemeProvider
+      preference={settings?.scheme ?? 'night'}
+      skyColour={shownSkyColour(settings?.skyColour, plus)}>
+      {children}
+    </ThemeProvider>
+  );
 }
 
 function RootStack() {
