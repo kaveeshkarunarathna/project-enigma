@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { formatTime, parseTime, planReminders, REMINDER_LINES } from '@/domain/reminders';
+import { formatTime, parseTime, planReminders, reminderLines } from '@/domain/reminders';
 import { journalAsText } from '@/features/journal/exportText';
 
 describe('reminders', () => {
@@ -18,7 +18,7 @@ describe('reminders', () => {
     expect(plan).toHaveLength(7);
     expect(plan[0].date).toEqual(new Date(2026, 10, 19, 21, 0));
     expect(plan[6].date).toEqual(new Date(2026, 10, 25, 21, 0));
-    for (const r of plan) expect(REMINDER_LINES).toContain(r.body);
+    for (const r of plan) expect(reminderLines()).toContain(r.body);
     expect(new Set(plan.map((r) => r.body)).size).toBeGreaterThan(1);
   });
 

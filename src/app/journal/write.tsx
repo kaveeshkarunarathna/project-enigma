@@ -16,6 +16,7 @@ import { takePassage } from '@/features/scan/handoff';
 import { Pressable } from '@/components/Pressable';
 import { whisper } from '@/components/motion/Whisper';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 type Params = {
   kind?: EntryKind;
@@ -29,6 +30,7 @@ type Params = {
 
 /** Write a reflection, a note, or a short quote. */
 export default function WriteScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const params = useLocalSearchParams<Params>();
   const prompt = getPrompt(params.promptId);
@@ -55,11 +57,11 @@ export default function WriteScreen() {
   const check = checkQuote(quote);
   const quoteNote =
     check.status === 'too-long'
-      ? `${check.words} words. Quotes are kept to ${QUOTE_HARD_LIMIT_WORDS} words, so choose the lines that matter most.`
+      ? t('entry.tooLong', { count: check.words, limit: QUOTE_HARD_LIMIT_WORDS })
       : check.status === 'long'
-        ? `${check.words} words. Shorter quotes are easier to return to.`
+        ? t('scan.long', { count: check.words })
         : null;
-  const quoteHint = `A few lines, up to about ${QUOTE_SOFT_LIMIT_WORDS} words, with the page.`;
+  const quoteHint = t('entry.quoteHint', { count: QUOTE_SOFT_LIMIT_WORDS });
 
   const canSave =
     kind === 'quote' ? check.status === 'ok' || check.status === 'long' : body.trim().length > 0;
@@ -78,11 +80,11 @@ export default function WriteScreen() {
         quotePage: kind === 'quote' && n > 0 ? n : null,
         quoteSource: kind === 'quote' ? source : null,
       });
-      whisper(kind === 'quote' ? 'The line is kept in your journal' : 'Kept in your journal');
+      whisper(kind === 'quote' ? t('entry.lineKept') : t('entry.kept'));
       if (router.canGoBack()) goBack();
       else router.replace('/journal');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save.');
+      setError(e instanceof Error ? e.message : t('entry.couldNotSave'));
       setBusy(false);
     }
   }
@@ -90,12 +92,12 @@ export default function WriteScreen() {
   return (
     <Screen
       back
-      title={kind === 'reflection' ? 'Reflect' : kind === 'quote' ? 'Keep a quote' : 'A note'}
-      caption="Only you can read this. It stays on your phone.">
+      title={kind === 'reflection' ? t('entry.reflect') : kind === 'quote' ? t('entry.keepQuote') : t('entry.aNote')}
+      caption={t('entry.private')}>
       {!prompt ? (
         <View style={styles.chips} accessibilityRole="radiogroup">
-          <Chip label="Note" selected={kind === 'note'} onPress={() => setKind('note')} />
-          <Chip label="Quote" selected={kind === 'quote'} onPress={() => setKind('quote')} />
+          <Chip label={t('journal.kind_note')} selected={kind === 'note'} onPress={() => setKind('note')} />
+          <Chip label={t('journal.kind_quote')} selected={kind === 'quote'} onPress={() => setKind('quote')} />
         </View>
       ) : (
         <View style={styles.prompt}>
@@ -107,14 +109,14 @@ export default function WriteScreen() {
       )}
 
       <View style={styles.field}>
-        <Text variant="label">Book</Text>
+        <Text variant="label">{t('log.book')}</Text>
         <BookPicker value={bookId} onChange={setBookId} />
       </View>
 
       {kind === 'quote' ? (
         <>
           <TextField
-            label="The lines you want to keep"
+            label={t('entry.linesToKeep')}
             value={quote}
             onChangeText={setQuote}
             multiline
@@ -124,43 +126,43 @@ export default function WriteScreen() {
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityHint="Reads a page with the camera, on your phone"
+            accessibilityHint={t('entry.scanHint')}
             haptic={false}
             onPress={() =>
               router.push({ pathname: '/scan', params: { from: 'write', bookId: bookId ?? '' } })
             }
             style={styles.scan}>
-            <Text tone="aurora">{quote ? 'Scan the page again' : 'Scan the page instead'}</Text>
+            <Text tone="aurora">{quote ? t('entry.scanAgain') : t('entry.scanInstead')}</Text>
           </Pressable>
           <TextField
-            label="Page"
+            label={t('newBook.page')}
             value={page}
             onChangeText={setPage}
             keyboardType="number-pad"
-            hint="Optional"
+            hint={t('newBook.optional')}
           />
           <TextField
-            label="Why it stayed with you"
+            label={t('entry.whyStayed')}
             value={body}
             onChangeText={setBody}
             multiline
-            hint="Optional"
+            hint={t('newBook.optional')}
           />
         </>
       ) : (
         <TextField
-          label={kind === 'reflection' ? 'Your answer' : 'Your note'}
+          label={kind === 'reflection' ? t('entry.yourAnswer') : t('entry.yourNote')}
           value={body}
           onChangeText={setBody}
           multiline
           autoFocus
-          placeholder={kind === 'reflection' ? 'There is no wrong answer.' : undefined}
+          placeholder={kind === 'reflection' ? t('entry.noWrongAnswer') : undefined}
         />
       )}
 
       {error ? <Text tone="aurora">{error}</Text> : null}
       <View style={styles.action}>
-        <Button label="Save" onPress={save} disabled={!canSave || busy} />
+        <Button label={t('common.save')} onPress={save} disabled={!canSave || busy} />
       </View>
     </Screen>
   );

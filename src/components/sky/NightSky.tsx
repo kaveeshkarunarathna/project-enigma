@@ -15,6 +15,7 @@ import {
 import { nearestStar } from '@/domain/nights';
 import { hash, layoutSky, type SkyStar } from '@/domain/sky';
 import { twinkle, TWINKLE_GROUPS } from '@/domain/motion';
+import { t } from '@/i18n';
 import { useTheme } from '@/theme/theme';
 import { motion } from '@/theme/tokens';
 
@@ -154,8 +155,8 @@ export function NightSky({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Your sky, ${stars.length} ${stars.length === 1 ? 'star' : 'stars'}`}
-      accessibilityHint="Opens your latest night. Tap a star to open its night."
+      accessibilityLabel={t('sky.a11ySky', { count: stars.length })}
+      accessibilityHint={t('sky.a11ySkyHint')}
       onPress={(e) => {
         const { locationX, locationY } = e.nativeEvent;
         const hit = nearestStar(stars, locationX, locationY);

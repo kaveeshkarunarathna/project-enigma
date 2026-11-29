@@ -1,5 +1,6 @@
 import type { Classic } from '@/content/classics';
 import { parseGutenberg, titleMatches, type ParsedBook } from '@/domain/gutenberg';
+import { t } from '@/i18n';
 
 /**
  * Downloads one public-domain book from Project Gutenberg, as the reader asks
@@ -35,21 +36,21 @@ export async function downloadClassic(
       headers: { 'User-Agent': USER_AGENT, Accept: 'text/plain' },
       signal: timeout.signal,
     });
-    if (!res.ok) throw new DownloadError('The library is resting. Try again in a little while.', 'server');
+    if (!res.ok) throw new DownloadError(t('classics.errResting'), 'server');
     raw = await res.text();
   } catch (e) {
     if (e instanceof DownloadError) throw e;
     if (timeout.signal.aborted)
-      throw new DownloadError('The download took too long. Try again on Wi-Fi.', 'timeout');
-    throw new DownloadError('No connection. Classics need the internet once, to download.', 'offline');
+      throw new DownloadError(t('classics.errTimeout'), 'timeout');
+    throw new DownloadError(t('classics.errOffline'), 'offline');
   } finally {
     clearTimeout(timer);
   }
 
   const book = parseGutenberg(raw);
   if (!titleMatches(book.title, classic.expect)) {
-    throw new DownloadError('That file was not the book we expected, so it was not saved.', 'mismatch');
+    throw new DownloadError(t('classics.errMismatch'), 'mismatch');
   }
-  if (!book.chapters.length) throw new DownloadError('The book came through empty.', 'empty');
+  if (!book.chapters.length) throw new DownloadError(t('classics.errEmpty'), 'empty');
   return book;
 }

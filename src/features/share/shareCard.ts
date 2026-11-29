@@ -4,6 +4,7 @@ import { captureRef } from 'react-native-view-shot';
 
 import type { CardView } from './SkyCard';
 import { CARD_PIXELS, type CardShape } from '@/domain/skyCard';
+import { t } from '@/i18n';
 
 /** Sharing the card works on the phone; the web preview only shows it. */
 export const CAN_SHARE_CARD = true;
@@ -27,7 +28,7 @@ export async function shareCard(ref: RefObject<CardView | null>, shape: CardShap
   await Sharing.shareAsync(uri, {
     mimeType: 'image/png',
     UTI: 'public.png',
-    dialogTitle: 'Share your reading sky',
+    dialogTitle: t('share.dialogTitle'),
   });
   return true;
 }

@@ -5,17 +5,17 @@ import { MoonCanvas } from './Moon';
 import { Text } from '@/components/Text';
 import type { MoonState, WeekSummary } from '@/domain/moonlog';
 import { weekdayInitial } from '@/domain/time';
+import { t } from '@/i18n';
+import { formatWeekday } from '@/i18n/format';
 import { space } from '@/theme/tokens';
 
-const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
 export function moonLabel(m: MoonState, today: string): string {
-  const day = WEEKDAY[new Date(`${m.night}T12:00:00`).getDay()];
-  const when = m.night === today ? `Tonight, ${day}` : day;
-  if (!m.read) return `${when}: new moon, no reading yet`;
-  if (m.halo) return `${when}: full moon with a reflection`;
-  if (m.full) return `${when}: full moon`;
-  return `${when}: moon ${Math.round(m.fill * 100)} percent full`;
+  const day = formatWeekday(new Date(`${m.night}T12:00:00`));
+  const when = m.night === today ? t('moons.tonightDay', { day }) : day;
+  if (!m.read) return t('moons.labelNew', { when });
+  if (m.halo) return t('moons.labelHalo', { when });
+  if (m.full) return t('moons.labelFull', { when });
+  return t('moons.labelPartial', { when, percent: Math.round(m.fill * 100) });
 }
 
 /** Mon to Sun moons with weekday initials, in one canvas. Tonight gets a faint ring. */

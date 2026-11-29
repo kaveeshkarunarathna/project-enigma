@@ -13,6 +13,7 @@ import { useLiveQuery } from '@/data/live';
 import { GENRE_LABEL, GENRES } from '@/features/paths/genres';
 import { space } from '@/theme/tokens';
 import { PlusOnly } from '@/components/PlusOnly';
+import { useTranslation } from 'react-i18next';
 
 /** The free library: public-domain classics to download and read in the app. */
 export default function ClassicsScreenGate() {
@@ -24,6 +25,7 @@ export default function ClassicsScreenGate() {
 }
 
 function ClassicsScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { data: texts } = useLiveQuery(() => listClassicTexts(db), ['classics']);
   const byId = new Map((texts ?? []).map((t) => [t.classicId, t]));
@@ -32,8 +34,8 @@ function ClassicsScreen() {
   return (
     <Screen
       back
-      title="Free classics"
-      caption="Out of copyright, so free to read here. Each downloads once, then works offline.">
+      title={t('shelf.freeClassics')}
+      caption={t('classics.caption')}>
       {genres.map((g) => (
         <Section key={g} title={GENRE_LABEL[g]}>
           {CLASSICS.filter((c) => c.genre === g).map((c, i) => (
@@ -45,25 +47,26 @@ function ClassicsScreen() {
         </Section>
       ))}
       <Text variant="caption">
-        Texts from Project Gutenberg’s volunteers, who prepare public-domain books for everyone.
+        {t('classics.credit')}
       </Text>
     </Screen>
   );
 }
 
 function ClassicRow({ classic, text }: { classic: Classic; text: ClassicText | null }) {
+  const { t } = useTranslation();
   const state = !text
-    ? `About ${classic.hours} ${classic.hours === 1 ? 'hour' : 'hours'}`
+    ? t('classics.aboutHours', { count: classic.hours })
     : text.chaptersRead >= text.chapterCount
-      ? 'Finished'
+      ? t('books.status_finished')
       : text.chaptersRead
-        ? `On your phone, ${text.chaptersRead} of ${text.chapterCount} chapters read`
-        : 'On your phone';
+        ? t('classics.onPhoneRead', { done: text.chaptersRead, count: text.chapterCount })
+        : t('classics.onPhone');
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${classic.title}, ${classic.author}. ${state}.`}
-      accessibilityHint={text ? 'Opens the book' : 'Shows how to download it'}
+      accessibilityHint={text ? t('sky.opensBook') : t('classics.downloadHint')}
       haptic={false}
       onPress={() => router.push({ pathname: '/classics/[id]', params: { id: classic.id } })}
       style={styles.row}>

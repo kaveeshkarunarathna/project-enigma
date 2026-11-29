@@ -1,3 +1,6 @@
+import { t } from '@/i18n';
+import { formatClock } from '@/i18n/format';
+
 /**
  * Gentle reminders. One quiet note at the reader's chosen evening time.
  * There is no streak talk and no guilt, and no note on a night when the
@@ -7,16 +10,13 @@
 
 export const REMINDER_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
 
-/** Written in advance, in the app's voice. Chosen by date, so they vary. */
-export const REMINDER_LINES = [
-  'The lamp is ready when you are. Even ten minutes counts.',
-  'A few pages tonight? Your book is waiting where you left it.',
-  'Tonight’s moon is still dark. A short read will light it.',
-  'A quiet moment to read, if the evening allows.',
-  'Your next star is a few pages away.',
-  'One chapter, or one page. Either is a good night.',
-  'There is a question waiting in your journal tonight.',
-];
+/** How many reminder lines there are (`reminders.line1`...). */
+export const REMINDER_LINE_COUNT = 7;
+
+/** Written in advance, in the app's voice and the reader's language. Chosen by date, so they vary. */
+export function reminderLines(): string[] {
+  return Array.from({ length: REMINDER_LINE_COUNT }, (_, i) => t(`reminders.line${i + 1}` as 'reminders.line1'));
+}
 
 export function parseTime(hhmm: string): { hour: number; minute: number } | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
@@ -31,9 +31,7 @@ export function parseTime(hhmm: string): { hour: number; minute: number } | null
 export function formatTime(hhmm: string): string {
   const t = parseTime(hhmm);
   if (!t) return hhmm;
-  const h = t.hour % 12 || 12;
-  const suffix = t.hour < 12 ? 'AM' : 'PM';
-  return t.minute ? `${h}:${String(t.minute).padStart(2, '0')} ${suffix}` : `${h} ${suffix}`;
+  return formatClock(t.hour, t.minute, true);
 }
 
 export type PlannedReminder = { date: Date; body: string };
@@ -51,12 +49,13 @@ export function planReminders(
   const t = parseTime(time);
   if (!t) return [];
   const plan: PlannedReminder[] = [];
+  const lines = reminderLines();
   for (let i = 0; i < days; i++) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, t.hour, t.minute, 0, 0);
     if (date <= now) continue;
     if (i === 0 && readTonight) continue;
     const dayNumber = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
-    plan.push({ date, body: REMINDER_LINES[dayNumber % REMINDER_LINES.length] });
+    plan.push({ date, body: lines[dayNumber % lines.length] });
   }
   return plan;
 }

@@ -1,3 +1,5 @@
+import { formatMonth, formatWeekdayInitial } from '@/i18n/format';
+
 /**
  * A "night" is the reader's local calendar day, but it only rolls over at
  * 4 AM. Reading at 1 AM still counts for the evening before, which is how
@@ -46,26 +48,12 @@ export function weekOf(key: string): string[] {
 
 /** Short weekday initial for the week strip. */
 export function weekdayInitial(key: string): string {
-  return ['S', 'M', 'T', 'W', 'T', 'F', 'S'][parseNightKey(key).getDay()];
+  return formatWeekdayInitial(parseNightKey(key));
 }
 
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
+/** Month name in the reader's language, 0 = January. */
 export function monthName(month: number): string {
-  return MONTH_NAMES[month];
+  return formatMonth(month);
 }
 
 /**

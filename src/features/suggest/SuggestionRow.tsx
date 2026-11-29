@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
@@ -22,6 +23,7 @@ import { space } from '@/theme/tokens';
  * a new path with this book.
  */
 export function SuggestionRow({ suggestion }: { suggestion: Suggestion }) {
+  const { t } = useTranslation();
   const db = useDb();
   const { book, reason } = suggestion;
   const [choosing, setChoosing] = useState(false);
@@ -40,20 +42,20 @@ export function SuggestionRow({ suggestion }: { suggestion: Suggestion }) {
 
   async function wantToRead() {
     await addPathBookToShelf(db, { ...entry, position: 0 }, 'want');
-    whisper(`${book.title} is on your shelf`);
+    whisper(t('suggestions.onShelf', { title: book.title }));
   }
 
   async function addTo(path: ReadingPathWithBooks) {
     await addBookToUserPath(db, path.id, entry);
     setChoosing(false);
-    whisper(`Added to ${path.title}`);
+    whisper(t('suggestions.addedTo', { path: path.title }));
   }
 
   return (
     <View style={styles.row}>
       <Pressable
         accessibilityRole={suggestion.pathId ? 'button' : 'text'}
-        accessibilityHint={suggestion.pathId ? 'Opens the path it belongs to' : undefined}
+        accessibilityHint={suggestion.pathId ? t('suggestions.opensPath') : undefined}
         disabled={!suggestion.pathId}
         haptic={false}
         onPress={() =>
@@ -65,9 +67,9 @@ export function SuggestionRow({ suggestion }: { suggestion: Suggestion }) {
       </Pressable>
       <Text tone="mist">{reasonLine(reason, (iso) => entryDate(iso))}</Text>
       <View style={styles.actions}>
-        <Action label="Want to read" onPress={wantToRead} tone="aurora" />
-        <Action label={choosing ? 'Close' : 'Add to a path'} onPress={() => setChoosing((v) => !v)} />
-        <Action label="Not for me" onPress={() => dismissSuggestion(db, suggestion.key)} />
+        <Action label={t('books.status_want')} onPress={wantToRead} tone="aurora" />
+        <Action label={choosing ? t('common.close') : t('suggestions.addToPath')} onPress={() => setChoosing((v) => !v)} />
+        <Action label={t('suggestions.notForMe')} onPress={() => dismissSuggestion(db, suggestion.key)} />
       </View>
       {choosing ? (
         <View style={styles.chips}>
@@ -76,14 +78,14 @@ export function SuggestionRow({ suggestion }: { suggestion: Suggestion }) {
             return (
               <Chip
                 key={p.id}
-                label={has ? `${p.title} (added)` : p.title}
+                label={has ? t('suggestions.added', { path: p.title }) : p.title}
                 selected={has}
                 onPress={() => (has ? undefined : addTo(p))}
               />
             );
           })}
           <Chip
-            label="A new path"
+            label={t('suggestions.newPath')}
             selected={false}
             onPress={() => {
               setChoosing(false);

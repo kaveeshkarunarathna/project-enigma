@@ -16,12 +16,14 @@ import { deleteSession, getSession, updateSession, type SessionWithBook } from '
 import type { Book } from '@/data/books';
 import { clockTime, nightTitle } from '@/domain/nights';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Fix a session: how long it really was, and the page the reader stopped
  * on. Or delete it. The moon, star and constellation follow.
  */
 export default function SessionScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const { data: session, loading } = useLiveQuery(() => getSession(db, id), ['sessions', 'books'], [id]);
@@ -33,8 +35,8 @@ export default function SessionScreen() {
 
   if (!session) {
     return (
-      <Screen back title="Session">
-        {!loading ? <EmptyState heading="This session is gone" body="It may have been deleted." /> : null}
+      <Screen back title={t('session.title')}>
+        {!loading ? <EmptyState heading={t('session.goneHeading')} body={t('session.goneBody')} /> : null}
       </Screen>
     );
   }
@@ -43,6 +45,7 @@ export default function SessionScreen() {
 }
 
 function SessionForm({ session, book }: { session: SessionWithBook; book: Book | null }) {
+  const { t } = useTranslation();
   const db = useDb();
   const [minutes, setMinutes] = useState(String(Math.round(session.seconds / 60)));
   const [page, setPage] = useState(session.pageTo ?? 0);
@@ -59,7 +62,7 @@ function SessionForm({ session, book }: { session: SessionWithBook; book: Book |
     setBusy(true);
     try {
       await updateSession(db, session.id, { seconds: mins * 60, pageTo: page > 0 ? page : null });
-      whisper('Your night is updated');
+      whisper(t('session.updated'));
       router.back();
     } finally {
       setBusy(false);
@@ -70,7 +73,7 @@ function SessionForm({ session, book }: { session: SessionWithBook; book: Book |
     setBusy(true);
     try {
       await deleteSession(db, session.id);
-      whisper('That session is gone from your night', { haptic: false });
+      whisper(t('session.deleted'), { haptic: false });
       router.back();
     } finally {
       setBusy(false);
@@ -80,36 +83,36 @@ function SessionForm({ session, book }: { session: SessionWithBook; book: Book |
   return (
     <Screen
       back
-      title={session.bookTitle ?? 'Reading'}
-      caption={`${nightTitle(session.night)}, from ${clockTime(session.startedAt)}`}>
+      title={session.bookTitle ?? t('night.reading')}
+      caption={t('session.caption', { night: nightTitle(session.night), time: clockTime(session.startedAt) })}>
       <TextField
-        label="Minutes read"
+        label={t('session.minutesRead')}
         value={minutes}
         onChangeText={setMinutes}
         keyboardType="number-pad"
-        note={validMinutes ? null : 'A number of minutes, up to a whole day.'}
+        note={validMinutes ? null : t('session.minutesInvalid')}
       />
 
       {book ? <PageStepper value={page} onChange={setPage} from={from} total={book.pageCount} /> : null}
 
       <View style={styles.actions}>
-        <Button label="Save the change" onPress={save} disabled={!changed || !validMinutes || busy} />
+        <Button label={t('session.save')} onPress={save} disabled={!changed || !validMinutes || busy} />
       </View>
 
       <View style={styles.danger}>
         {confirming ? (
           <>
             <Text tone="mist">
-              Delete this session? Its minutes and pages leave your moon and stars. Nothing else changes.
+              {t('session.deleteConfirm')}
             </Text>
             <View style={styles.actions}>
-              <Button kind="quiet" label="Delete it" onPress={remove} disabled={busy} />
-              <Button kind="quiet" label="Keep it" onPress={() => setConfirming(false)} />
+              <Button kind="quiet" label={t('session.deleteIt')} onPress={remove} disabled={busy} />
+              <Button kind="quiet" label={t('book.keepIt')} onPress={() => setConfirming(false)} />
             </View>
           </>
         ) : (
           <View style={styles.actions}>
-            <Button kind="quiet" label="Delete this session" onPress={() => setConfirming(true)} />
+            <Button kind="quiet" label={t('session.delete')} onPress={() => setConfirming(true)} />
           </View>
         )}
       </View>

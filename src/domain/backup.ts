@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 /**
  * The backup file: everything the reader made, in one JSON file they keep
  * wherever they like. Nothing is uploaded; the phone's share sheet hands the
@@ -48,7 +49,7 @@ export type BackupSummary = {
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; reason: string };
 
-const NOT_A_BACKUP = 'This file is not a Stellibria backup.';
+const notABackup = () => t('backup.notABackup');
 
 /** Reads a backup file's text and checks it is whole before anything is replaced. */
 export function parseBackup(text: string, currentSchema: number): ParseResult {
@@ -56,27 +57,21 @@ export function parseBackup(text: string, currentSchema: number): ParseResult {
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, reason: NOT_A_BACKUP };
+    return { ok: false, reason: notABackup() };
   }
-  if (!isObject(data) || !isOurApp(data.app)) return { ok: false, reason: NOT_A_BACKUP };
+  if (!isObject(data) || !isOurApp(data.app)) return { ok: false, reason: notABackup() };
   if (typeof data.format !== 'number' || data.format > BACKUP_FORMAT) {
-    return {
-      ok: false,
-      reason: 'This backup was made by a newer Stellibria. Update the app, then try again.',
-    };
+    return { ok: false, reason: t('backup.tooNew') };
   }
   if (typeof data.schema !== 'number' || data.schema > currentSchema) {
-    return {
-      ok: false,
-      reason: 'This backup was made by a newer Stellibria. Update the app, then try again.',
-    };
+    return { ok: false, reason: t('backup.tooNew') };
   }
-  if (!isObject(data.tables)) return { ok: false, reason: NOT_A_BACKUP };
+  if (!isObject(data.tables)) return { ok: false, reason: notABackup() };
   const tables = {} as Record<BackupTable, BackupRow[]>;
   for (const name of BACKUP_TABLES) {
     const rows = data.tables[name] ?? [];
     if (!Array.isArray(rows) || !rows.every(isRow)) {
-      return { ok: false, reason: 'This backup is damaged, so nothing was changed.' };
+      return { ok: false, reason: t('backup.damaged') };
     }
     tables[name] = rows;
   }
@@ -98,15 +93,15 @@ function isOurApp(app: unknown): boolean {
 
 /** What a backup holds, so the reader can see it before restoring. */
 export function summarizeBackup(b: Pick<Backup, 'tables'>): BackupSummary {
-  const t = b.tables;
+  const tables = b.tables;
   return {
-    books: t.books.length,
-    nights: new Set(t.sessions.map((s) => s.night)).size,
-    sessions: t.sessions.length,
-    entries: t.journal_entries.length,
-    ownPaths: t.paths.filter((p) => p.source === 'user').length,
+    books: tables.books.length,
+    nights: new Set(tables.sessions.map((s) => s.night)).size,
+    sessions: tables.sessions.length,
+    entries: tables.journal_entries.length,
+    ownPaths: tables.paths.filter((p) => p.source === 'user').length,
     minutes: Math.floor(
-      t.sessions.reduce((sum, s) => sum + (typeof s.seconds === 'number' ? s.seconds : 0), 0) / 60,
+      tables.sessions.reduce((sum, s) => sum + (typeof s.seconds === 'number' ? s.seconds : 0), 0) / 60,
     ),
   };
 }
@@ -114,12 +109,12 @@ export function summarizeBackup(b: Pick<Backup, 'tables'>): BackupSummary {
 /** "12 books, 40 nights, 18 journal entries", leaving out what is empty. */
 export function describeSummary(s: BackupSummary): string {
   const parts = [
-    count(s.books, 'book'),
-    count(s.nights, 'night of reading', 'nights of reading'),
-    count(s.entries, 'journal entry', 'journal entries'),
-    count(s.ownPaths, 'path of your own', 'paths of your own'),
+    s.books ? t('backup.books', { count: s.books }) : null,
+    s.nights ? t('backup.nights', { count: s.nights }) : null,
+    s.entries ? t('backup.entries', { count: s.entries }) : null,
+    s.ownPaths ? t('backup.ownPaths', { count: s.ownPaths }) : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(', ') : 'Nothing yet';
+  return parts.length ? parts.join(t('common.listSeparator')) : t('backup.nothingYet');
 }
 
 /** A file name that sorts by date: stellibria-2026-11-20.json */
@@ -143,11 +138,6 @@ export function daysSinceBackup(lastIso: string | null, now = new Date()): numbe
 export function backupDue(nightsRead: number, days: number | null): boolean {
   if (nightsRead < 7) return false;
   return days === null || days >= 30;
-}
-
-function count(n: number, one: string, many = `${one}s`): string | null {
-  if (!n) return null;
-  return `${n} ${n === 1 ? one : many}`;
 }
 
 function isObject(x: unknown): x is Record<string, unknown> {
