@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 // The web build (used only for previews and screenshots) has to download
 // Skia's WebAssembly before any module that uses Skia is loaded: Skia's web
 // API is built from that download when its module first runs. So the router,
