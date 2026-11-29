@@ -218,7 +218,7 @@ export default function BarcodeScreen() {
           <View style={styles.actions}>
             <Button
               kind="quiet"
-              label="Look it up"
+              label={t('barcode.lookUp')}
               onPress={() => typedIsbn && look(typedIsbn)}
               disabled={!typedIsbn}
             />
