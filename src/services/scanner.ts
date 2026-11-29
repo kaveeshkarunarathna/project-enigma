@@ -102,10 +102,14 @@ async function documentPages(): Promise<string[] | null> {
 }
 
 async function photo(source: 'camera' | 'library'): Promise<string[] | null> {
+  // On Android the library opens the system photo picker, which needs no
+  // permission, so the app does not ask for (or declare) photo access there.
   const permission =
     source === 'camera'
       ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      : Platform.OS === 'android'
+        ? { granted: true }
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
     if (source === 'camera') throw cameraRefused();
     throw new ScanError(

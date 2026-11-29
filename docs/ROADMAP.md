@@ -37,10 +37,13 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 31 | Share-card styles (Plus): Gold foil and Star chart; the Night card stays free and takes your colour of the night | Done |
 | 32 | Alternate app icons (Plus): Aurora, Rose dusk, Deep ocean and Gold on the home screen | Done (needs a new build) |
 | 33 | A gentle Plus note at a milestone: under a finished book, from the second, at most once in 30 days, never for Plus readers | Done |
+| 34 | The nightly questions and curated path notes in Spanish, Portuguese, French and German | Done (drafts need native review) |
+| 35 | Privacy in the app (Settings → Privacy policy), a finished policy, and a complete Play store listing | Done (needs a contact email) |
+| 36 | Ready for Google Play: eas.json build and submit profiles, version 1.0.0, minimal permissions, store graphics, a step-by-step launch checklist | Done (Play Console steps are Kaveesh's) |
 
 ## Later
 
 - Optional automatic cloud backup (the file backup in phase 14 covers phone changes for now)
 - Home screen widget with tonight's moon
 - iOS App Store release
-- Translate the curated writing (reflection questions, path notes); more languages, right-to-left support
+- More languages, right-to-left support; translate the classics catalogue and suggestion notes

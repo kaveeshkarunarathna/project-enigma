@@ -9,6 +9,7 @@ import { goBack, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { getPrompt, PROMPT_AUTHOR } from '@/content/prompts';
+import { promptText } from '@/content/localized';
 import { useDb } from '@/data/DataProvider';
 import { deleteEntry, getEntry, updateEntry, type JournalEntry } from '@/data/journal';
 import { useLiveQuery } from '@/data/live';
@@ -68,7 +69,7 @@ function Editor({ entry }: { entry: JournalEntry }) {
       {prompt ? (
         <View style={styles.prompt}>
           <Text variant="prose" style={styles.promptText}>
-            {prompt.text}
+            {promptText(prompt)}
           </Text>
           <Text variant="caption">{PROMPT_AUTHOR}</Text>
         </View>

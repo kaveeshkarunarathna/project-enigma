@@ -1,4 +1,5 @@
 import { getPrompt, PROMPT_AUTHOR } from '@/content/prompts';
+import { promptText } from '@/content/localized';
 import type { JournalEntry } from '@/data/journal';
 import { t } from '@/i18n';
 import { formatNightDate } from '@/i18n/format';
@@ -15,7 +16,7 @@ export function journalAsText(entries: JournalEntry[], exportedOn = new Date()):
     lines.push(`## ${e.createdAt.slice(0, 10)}${e.bookTitle ? `, ${e.bookTitle}` : ''}`);
     if (e.kind === 'reflection') {
       const prompt = getPrompt(e.promptId ?? undefined);
-      if (prompt) lines.push(t('journal.exportQuestion', { author: PROMPT_AUTHOR, question: prompt.text }));
+      if (prompt) lines.push(t('journal.exportQuestion', { author: PROMPT_AUTHOR, question: promptText(prompt) }));
     }
     if (e.kind === 'quote' && e.quoteText) {
       lines.push(

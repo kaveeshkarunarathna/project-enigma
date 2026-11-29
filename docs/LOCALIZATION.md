@@ -49,9 +49,14 @@ src/i18n/
   whose values are getters, so they always read the current language.
 - **Reminders** are scheduled in the current language and re-scheduled when
   it changes.
-- **What stays English on purpose:** curated content (reflection prompts,
-  curated path titles and notes, the classics catalogue), the developer tools
-  screen, and the themes used for book suggestions internally. Search by
+- **Curated writing** (the nightly reflection questions and the curated
+  paths' titles, descriptions and notes) is translated too, in
+  `src/content/translations/<code>.ts`. See
+  [phase 34](features/34-curated-translations.md). Book titles and authors
+  stay as they are.
+- **What stays English on purpose:** the classics catalogue and the book
+  suggestion notes, the developer tools screen, and the themes used for book
+  suggestions internally. Search by
   meaning uses an English model, so Settings tells other readers it works best
   on English entries.
 
@@ -64,7 +69,10 @@ src/i18n/
    for dates and numbers (`intl`).
 3. Add that locale tag to `supportedLocales` under `expo-localization` in
    `app.json`.
-4. Run `npx jest src/__tests__/i18n.test.ts`. It fails if a key is missing or
+4. Add `src/content/translations/<code>.ts` with every reflection question
+   and curated path (copy `fr.ts`), and register it in
+   `src/content/translations/index.ts`.
+5. Run `npx jest src/__tests__/i18n.test.ts src/__tests__/curated.test.ts`. It fails if a key is missing or
    extra, a placeholder differs, a plural form the language needs is missing,
    an English plural ("book(s)") leaks through, or app.json is out of step.
 

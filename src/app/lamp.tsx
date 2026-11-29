@@ -27,6 +27,7 @@ import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { whisper } from '@/components/motion/Whisper';
 import { PROMPT_AUTHOR } from '@/content/prompts';
+import { promptText } from '@/content/localized';
 import { getBook, setBookStatus, type Book } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { addEntry } from '@/data/journal';
@@ -412,11 +413,11 @@ function AfterSession({
 
       <View style={styles.question}>
         <Text variant="caption">{t('lamp.questionIfYouLike')}</Text>
-        <Text style={styles.questionText}>{prompt.text}</Text>
+        <Text style={styles.questionText}>{promptText(prompt)}</Text>
         <Text variant="caption">{PROMPT_AUTHOR}</Text>
       </View>
       <TextField
-        accessibilityLabel={t('lamp.answerTo', { question: prompt.text })}
+        accessibilityLabel={t('lamp.answerTo', { question: promptText(prompt) })}
         placeholder={t('lamp.answerPlaceholder')}
         value={thought}
         onChangeText={setThought}

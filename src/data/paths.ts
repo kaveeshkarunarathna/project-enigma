@@ -1,3 +1,5 @@
+import { localizePath, localizePathNote } from '@/content/localized';
+
 import { newId, nowIso, type Db } from './db';
 import { notifyChanged } from './live';
 
@@ -163,7 +165,7 @@ export async function listPaths(
      ORDER BY p.joined_at IS NULL, p.source = 'curated', p.updated_at DESC`,
     source ? [source] : [],
   );
-  return rows.map((r) => ({ ...toPath(r), bookCount: r.book_count }));
+  return rows.map((r) => localizePath({ ...toPath(r), bookCount: r.book_count }));
 }
 
 export async function getPath(db: Db, id: string): Promise<ReadingPathWithBooks | null> {
@@ -173,7 +175,14 @@ export async function getPath(db: Db, id: string): Promise<ReadingPathWithBooks 
     'SELECT * FROM path_books WHERE path_id = ? ORDER BY position',
     [id],
   );
-  return { ...toPath(row), books: books.map(toPathBook) };
+  const path = toPath(row);
+  return localizePath({
+    ...path,
+    books: books.map((b) => {
+      const book = toPathBook(b);
+      return { ...book, note: localizePathNote(path, book.position, book.note) };
+    }),
+  });
 }
 
 export async function joinPath(db: Db, id: string, joined = true): Promise<void> {

@@ -8,6 +8,7 @@ import { goBack, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { getPrompt, PROMPT_AUTHOR } from '@/content/prompts';
+import { promptText } from '@/content/localized';
 import { useDb } from '@/data/DataProvider';
 import { addEntry, type EntryKind } from '@/data/journal';
 import { checkQuote, QUOTE_HARD_LIMIT_WORDS, QUOTE_SOFT_LIMIT_WORDS } from '@/domain/quotes';
@@ -51,7 +52,7 @@ export default function WriteScreen() {
       setQuote(scanned.quote);
       setSource('scanned');
       if (scanned.page) setPage((p) => p || String(scanned.page));
-    }, []),
+    }, [setQuote, setSource, setPage]),
   );
 
   const check = checkQuote(quote);
@@ -102,7 +103,7 @@ export default function WriteScreen() {
       ) : (
         <View style={styles.prompt}>
           <Text variant="prose" style={styles.promptText}>
-            {prompt.text}
+            {promptText(prompt)}
           </Text>
           <Text variant="caption">{PROMPT_AUTHOR}</Text>
         </View>

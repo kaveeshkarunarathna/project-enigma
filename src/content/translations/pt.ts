@@ -1,0 +1,181 @@
+import type { CuratedTranslation } from './types';
+
+/** Brazilian Portuguese (draft, needs a native speaker's read). Informal "você". */
+export const pt: CuratedTranslation = {
+  prompts: {
+    'any-01': 'Qual frase de hoje fez você ir mais devagar? O que você acha que ela estava fazendo com você?',
+    'any-02': 'Se você pudesse fazer uma única pergunta a um personagem, quem seria e o que perguntaria?',
+    'any-03': 'O que você esperava que acontecesse hoje e não aconteceu?',
+    'any-04': 'Descreva o cômodo que você imaginou enquanto lia. De onde vieram esses detalhes?',
+    'any-05': 'Quem na sua vida entenderia melhor este livro? Por que essa pessoa?',
+    'any-06': 'O que você percebe agora que não percebia quando começou este livro?',
+    'any-07': 'De qual personagem você mais discorda? Tente defender o lado dele por um momento.',
+    'any-08': 'Como você se sentiu ao fechar o livro hoje, em uma palavra? De onde vem essa palavra?',
+    'any-09': 'O que você teria feito de outro jeito na cena que acabou de ler?',
+    'any-10': 'Existe uma pergunta que este livro continua fazendo sem dizer em voz alta?',
+    'any-11': 'O que fez você continuar lendo hoje, nem que fosse por mais algumas páginas?',
+    'any-12': 'Se este capítulo fosse um lugar que você pudesse visitar, você iria? Ficaria?',
+    'any-13': 'Anote uma palavra de hoje que você gostaria de usar mais, e por quê.',
+    'any-14': 'O que este livro já te ensinou sobre paciência?',
+    'any-15': 'Que pequeno detalhe você acha que o autor colocou de propósito? Para que ele pode servir?',
+    'any-16': 'O que você diria a si mesmo na primeira página, agora que chegou até aqui?',
+    'any-17': 'Algo de hoje trouxe uma lembrança? Escreva algumas linhas sobre ela.',
+    'any-18': 'Qual foi a coisa mais corajosa que alguém fez nas páginas de hoje? Foi barulhenta ou silenciosa?',
+    'any-19': 'Que parte pareceu mais verdadeira, mesmo a história sendo inventada?',
+    'any-20': 'Se você parasse de ler este livro para sempre agora, do que sentiria falta?',
+
+    'phi-01': 'Pegue uma ideia de hoje e teste em um dia comum seu. Ela se sustenta?',
+    'phi-02': 'O que mudaria na sua semana se você acreditasse completamente na ideia de hoje?',
+    'phi-03': 'Onde você acha que o autor está errado, ou pelo menos seguro demais?',
+    'phi-04': 'Escreva a ideia principal de hoje numa frase que uma criança de doze anos entenderia.',
+    'phi-05': 'O que está sob o seu controle amanhã, e o que não está?',
+    'phi-06': 'Quais dos seus hábitos este autor elogiaria? Quais ele questionaria?',
+    'phi-07': 'Como é uma vida boa, segundo as páginas de hoje? Você concorda?',
+    'phi-08': 'Dê nome a algo que você sentiu hoje. Como este pensador descreveria isso?',
+    'phi-09': 'Que pergunta você levaria a este autor se vocês se encontrassem para um café?',
+    'phi-10': 'Existe algo que você aceitou sem perguntar por quê? Pergunte agora.',
+
+    'cla-01': 'O que nas páginas de hoje parece antigo, e o que poderia acontecer hoje?',
+    'cla-02': 'Por que você acha que as pessoas mantiveram este livro vivo por tanto tempo?',
+    'cla-03': 'Qual personagem se encaixaria melhor na sua cidade hoje? O que ele faria primeiro?',
+    'cla-04': 'O que este livro parece acreditar sobre o amor, ou sobre o dinheiro?',
+    'cla-05': 'Teve um trecho lento hoje? Para o que ele pode estar te preparando?',
+    'cla-06': 'Quem tem o poder nesta história, e como o mantém?',
+    'cla-07': 'Se você reescrevesse a cena de hoje para um filme, o que manteria e o que cortaria?',
+    'cla-08': 'O que te surpreendeu no jeito como as pessoas falavam umas com as outras neste livro?',
+    'cla-09': 'Qual regra desse mundo você mais gostaria de quebrar?',
+    'cla-10': 'Do que você acha que o autor tinha medo quando escreveu isto?',
+
+    'fan-01': 'Quanto custa a magia neste mundo? O preço é justo?',
+    'fan-02': 'Qual lugar deste mundo você visitaria primeiro, e o que levaria?',
+    'fan-03': 'Que problema do mundo real está escondido dentro deste inventado?',
+    'fan-04': 'Quem é a pessoa mais comum desta história? Por que ela pode ser a mais importante?',
+    'fan-05': 'Se você tivesse um pequeno encantamento para o seu dia a dia, qual seria?',
+    'fan-06': 'O que lar significa para os personagens até agora?',
+    'fan-07': 'Que monstro ou vilão você entende um pouco bem demais?',
+    'fan-08': 'Que história antiga ou mito o capítulo de hoje faz ecoar para você?',
+    'fan-09': 'O que você se recusaria a fazer, mesmo para salvar este mundo?',
+    'fan-10': 'Desenhe um mapa rápido em palavras: o que fica ao norte de onde a história está agora?',
+
+    'sci-01': 'Que invenção deste livro você gostaria de ter, e qual te assustaria?',
+    'sci-02': 'O que este futuro acerta sobre as pessoas, mesmo que a tecnologia esteja errada?',
+    'sci-03': 'Se este mundo fosse real daqui a cinquenta anos, que pequena coisa você faria hoje?',
+    'sci-04': 'Quem fica de fora deste futuro? O que essa pessoa diria sobre ele?',
+    'sci-05': 'Que pergunta sobre ser humano o capítulo de hoje faz?',
+    'sci-06': 'Qual regra deste mundo mudaria mais a sua rotina?',
+    'sci-07': 'Este livro tem esperança ou está te alertando? Onde você vê isso?',
+    'sci-08': 'Descreva um som deste mundo que você imagina, mas que o livro nunca menciona.',
+    'sci-09': 'Do que você mais sentiria falta de hoje se vivesse neste futuro?',
+    'sci-10': 'A qual personagem você confiaria uma nave estelar? A qual não?',
+  },
+  paths: {
+    stoics: {
+      version: 1,
+      title: 'Primeiros passos com os estoicos',
+      subtitle: 'Filosofia calma e prática para os dias comuns',
+      description:
+        'Quatro livros de pensadores que escreveram sobre o que podemos controlar e o que não podemos. Capítulos curtos, fáceis de ler um pouco a cada noite.',
+      notes: [
+        'Um manual que dá para terminar numa noite. As ideias sobre as quais o resto da trilha se constrói.',
+        'Um ensaio curto sobre o tempo e como o gastamos. Uma boa segunda estrela.',
+        'Anotações particulares que um imperador escreveu para si mesmo. Leia algumas por noite; não há enredo para perder.',
+        'Cartas a um amigo, calorosas e práticas. Cada uma se sustenta sozinha.',
+      ],
+    },
+    'big-questions': {
+      version: 1,
+      title: 'As perguntas que começaram tudo',
+      subtitle: 'Onde a filosofia ocidental começa, e para onde vai',
+      description:
+        'De um julgamento na antiga Atenas a um romance sobre uma menina que recebe cartas misteriosas, esta trilha percorre as perguntas que as pessoas nunca pararam de fazer.',
+      notes: [
+        'Sócrates falando no próprio julgamento. Curto, dramático e a melhor porta para a filosofia.',
+        'Um guia claro e amigável para as grandes perguntas, escrito para iniciantes.',
+        'Seis meditações curtas que tentam encontrar uma única coisa da qual podemos ter certeza.',
+        'Um jantar em que os convidados se revezam para falar sobre o amor.',
+        'Um romance que amarra a trilha inteira. Vá com calma.',
+      ],
+    },
+    'short-classics': {
+      version: 1,
+      title: 'Clássicos curtos para noites longas',
+      subtitle: 'Livros famosos que você termina em uma ou duas semanas',
+      description:
+        'Clássicos assustam menos quando são curtos. Cada um destes se lê em poucas noites, e cada um deixa uma marca.',
+      notes: [
+        'Estranho desde a primeira linha e com apenas algumas noites de leitura.',
+        'Frases simples, uma longa luta e muita coisa não dita.',
+        'Amizade e esperança, contadas quase como uma peça de teatro.',
+        'Um romance curto que pergunta o que faz uma vida bem vivida. Uma entrada suave em Tolstói.',
+        'Uma viagem rápida e divertida que zomba do otimismo fácil.',
+      ],
+    },
+    'great-novels': {
+      version: 1,
+      title: 'Rumo aos grandes romances',
+      subtitle: 'Cinco clássicos longos, uma estrela de cada vez',
+      description:
+        'Para quando você estiver pronto para livros maiores. A trilha começa pelo mais curto e avança até um dos mais longos. Leve quantas noites precisar.',
+      notes: [
+        'Escrito por uma jovem de dezenove anos e ainda perturbador. O mais curto dos cinco.',
+        'Conversas afiadas e engraçadas. Leia os diálogos em voz alta na sua cabeça.',
+        'Uma narradora que fala direto com você, e uma casa cheia de segredos.',
+        'Um livro tenso que vive dentro de uma mente atormentada.',
+        'A estrela mais longa desta trilha. Muitos capítulos curtos o tornam mais fácil do que parece.',
+      ],
+    },
+    'other-worlds': {
+      version: 1,
+      title: 'Portas para outros mundos',
+      subtitle: 'Fantasia que começa com uma porta, um guarda-roupa ou um mapa',
+      description:
+        'Histórias em que pessoas comuns entram em outro lugar. Um começo curto e sinistro, depois guarda-roupas, magos e um herói muito relutante.',
+      notes: [
+        'Uma história curta e sinistra sobre uma porta que deveria continuar fechada.',
+        'Uma porta clássica para outra terra. Rápido de ler e fácil de amar.',
+        'Um jovem mago aprende que o poder tem um preço. Silencioso, profundo e lindamente escrito.',
+        'Um herói acomodado puxado para uma longa jornada. O final perfeito para esta trilha.',
+      ],
+    },
+    'myths-retold': {
+      version: 1,
+      title: 'Mitos recontados',
+      subtitle: 'Velhos deuses e heróis, contados de novo para hoje',
+      description:
+        'Escritores de hoje voltam às histórias mais antigas. Comece com contos curtos e depois acompanhe algumas vidas que os mitos deixaram em segundo plano.',
+      notes: [
+        'Contos curtos para ler um por noite. Deuses espertos, tolos e muito humanos.',
+        'Uma guerra famosa contada através de uma amizade profunda.',
+        'Uma deusa menor se torna a protagonista da própria história.',
+        'Um mito antigo recontado pela irmã que ninguém ouvia. A estrela mais reflexiva daqui.',
+      ],
+    },
+    'classic-scifi': {
+      version: 1,
+      title: 'Ficção científica clássica, com calma',
+      subtitle: 'Os livros que nos ensinaram a imaginar o futuro',
+      description:
+        'De um viajante do tempo vitoriano a um planeta deserto. Cada livro faz uma grande pergunta sobre as pessoas mudando uma única coisa no mundo.',
+      notes: [
+        'Curto e estranho. Onde boa parte da ficção científica começa.',
+        'Um mundo que queima livros, o que é um ótimo motivo para ler um.',
+        'Contos curtos interligados, um por noite, sobre máquinas e as regras que damos a elas.',
+        'Um planeta frio e um olhar cuidadoso sobre o que pressupomos uns dos outros.',
+        'O grandão. Um mundo inteiro de política, ecologia e profecia.',
+      ],
+    },
+    'minds-machines': {
+      version: 1,
+      title: 'Mentes e máquinas',
+      subtitle: 'O que significa pensar, sentir e ser uma pessoa',
+      description:
+        'Robôs que preferem ver televisão, um homem que se torna um gênio e uma amiga artificial que observa o sol. Grandes perguntas contadas em histórias muito pessoais.',
+      notes: [
+        'Uma história curta e engraçada contada por um robô de segurança que só quer ficar em paz.',
+        'Contada em páginas de diário que mudam à medida que quem escreve muda.',
+        'Uma história de detetive que não para de perguntar o que torna alguém real.',
+        'Um livro calmo e terno visto pelos olhos de uma amiga artificial.',
+      ],
+    },
+  },
+};

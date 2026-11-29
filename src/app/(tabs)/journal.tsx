@@ -13,6 +13,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { PROMPT_AUTHOR } from '@/content/prompts';
+import { promptText } from '@/content/localized';
 import { currentBook } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { listEntries, type EntryKind } from '@/data/journal';
@@ -97,7 +98,7 @@ export default function JournalScreen() {
       <View style={styles.prompt}>
         <Text variant="label">{t('journal.tonightsQuestion')}</Text>
         <Text variant="prose" style={styles.promptText}>
-          {prompt.text}
+          {promptText(prompt)}
         </Text>
         <Text variant="caption">{PROMPT_AUTHOR}</Text>
         <View style={styles.promptActions}>
