@@ -4,24 +4,26 @@
  * Adding a language is one new file in `./locales` plus one line here. See
  * docs/LOCALIZATION.md.
  */
+import { de } from './locales/de';
 import { en } from './locales/en';
-import { si } from './locales/si';
-import { ta } from './locales/ta';
+import { es } from './locales/es';
+import { fr } from './locales/fr';
+import { pt } from './locales/pt';
 import type { Translation } from './types';
 
 /**
  * How a script is set. Latin type in Stellibria is wide-tracked and often in
  * capitals; scripts with no capitals and joined or stacked letters (Sinhala,
- * Tamil, Devanagari, Arabic) must not be tracked and need taller lines.
+ * Tamil, Devanagari, Arabic...) must not be tracked and need taller lines.
  */
 export type ScriptStyle = 'latin' | 'tall';
 
 export type Language = {
-  /** BCP 47 language code, also the key used in settings and backups. */
+  /** BCP 47 language code, also the value saved in settings and backups. */
   code: string;
   /** The language's name in itself, as the picker shows it. */
   nativeName: string;
-  /** The English name, for docs and screen readers. */
+  /** The English name, for docs. */
   englishName: string;
   script: ScriptStyle;
   /** Locale tag for number and date formatting. */
@@ -31,8 +33,10 @@ export type Language = {
 
 export const LANGUAGES = [
   { code: 'en', nativeName: 'English', englishName: 'English', script: 'latin', intl: 'en', messages: en },
-  { code: 'si', nativeName: 'සිංහල', englishName: 'Sinhala', script: 'tall', intl: 'si-LK', messages: si },
-  { code: 'ta', nativeName: 'தமிழ்', englishName: 'Tamil', script: 'tall', intl: 'ta', messages: ta },
+  { code: 'es', nativeName: 'Español', englishName: 'Spanish', script: 'latin', intl: 'es', messages: es },
+  { code: 'pt', nativeName: 'Português (Brasil)', englishName: 'Portuguese (Brazil)', script: 'latin', intl: 'pt-BR', messages: pt },
+  { code: 'fr', nativeName: 'Français', englishName: 'French', script: 'latin', intl: 'fr', messages: fr },
+  { code: 'de', nativeName: 'Deutsch', englishName: 'German', script: 'latin', intl: 'de', messages: de },
 ] as const satisfies readonly Language[];
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];

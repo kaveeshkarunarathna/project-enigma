@@ -7,18 +7,14 @@
  */
 export const en = {
   common: {
-    appName: 'Stellibria',
     /** Joins a list: "12 books, 40 nights". */
     listSeparator: ', ',
     back: 'Back',
     close: 'Close',
-    cancel: 'Cancel',
     save: 'Save',
     delete: 'Delete',
     done: 'Done',
-    edit: 'Edit',
     tryAgain: 'Try again',
-    keep: 'Keep',
   },
   tabs: {
     sky: 'Sky',

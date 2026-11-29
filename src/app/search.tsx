@@ -65,7 +65,7 @@ export default function SearchScreen() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, t]);
 
   async function choose(book: CatalogBook, status: BookStatus) {
     if (busy) return;

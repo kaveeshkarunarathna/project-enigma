@@ -10,11 +10,12 @@
  * table, so it travels with backups. Until settings load, the phone's language
  * is used.
  */
-import i18next, { type ParseKeys } from 'i18next';
+import { createInstance, type ParseKeys } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import { BASE_LANGUAGE, findLanguage, LANGUAGES, type Language, type LanguageCode } from './languages';
 import { deviceLanguageTags } from './device';
+import type { Translation } from './types';
 
 /** The reader's setting: follow the phone, or one language. */
 export type LanguagePreference = 'system' | LanguageCode;
@@ -34,9 +35,37 @@ export function resolveLanguage(pref: string | null | undefined, deviceTags: rea
   return BASE_LANGUAGE;
 }
 
-const resources = Object.fromEntries(LANGUAGES.map((l) => [l.code, { translation: l.messages }]));
+/**
+ * Some languages have a CLDR plural form a translator rarely needs to write
+ * separately (Spanish, French and Portuguese use `many` for round millions).
+ * Where a translation has no such form, its `_other` text stands in, so a
+ * missing form never falls back to English.
+ */
+export function withPluralFallbacks(messages: Translation, intl: string): Translation {
+  let categories: string[] = [];
+  try {
+    categories = new Intl.PluralRules(intl).resolvedOptions().pluralCategories;
+  } catch {
+    return messages;
+  }
+  const out: Record<string, Record<string, string>> = {};
+  for (const [section, keys] of Object.entries(messages as Record<string, Record<string, string>>)) {
+    const filled = { ...keys };
+    for (const [key, value] of Object.entries(keys)) {
+      if (!key.endsWith('_other')) continue;
+      const base = key.slice(0, -'_other'.length);
+      for (const c of categories) if (!(`${base}_${c}` in filled)) filled[`${base}_${c}`] = value;
+    }
+    out[section] = filled;
+  }
+  return out as Translation;
+}
 
-export const i18n = i18next.createInstance();
+const resources = Object.fromEntries(
+  LANGUAGES.map((l) => [l.code, { translation: withPluralFallbacks(l.messages, l.intl) }]),
+);
+
+export const i18n = createInstance();
 
 i18n.use(initReactI18next).init({
   resources,
