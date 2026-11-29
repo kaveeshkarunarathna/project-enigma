@@ -10,6 +10,7 @@ import { addBook } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { space } from '@/theme/tokens';
 import { useFreeLimits } from '@/features/purchases/supporter';
+import { useTranslation } from 'react-i18next';
 
 function toCount(text: string): number | null {
   const n = parseInt(text.replace(/\D/g, ''), 10);
@@ -18,6 +19,7 @@ function toCount(text: string): number | null {
 
 /** Add a book by hand, for books the catalog does not have. */
 export default function NewBookScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { roomForBook } = useFreeLimits();
   const params = useLocalSearchParams<{ title?: string; isbn?: string }>();
@@ -30,7 +32,7 @@ export default function NewBookScreen() {
 
   async function save() {
     if (!title.trim()) {
-      setError('Every book needs a title.');
+      setError(t('newBook.needsTitle'));
       return;
     }
     setBusy(true);
@@ -46,7 +48,7 @@ export default function NewBookScreen() {
       });
       router.replace({ pathname: '/book/[id]', params: { id: book.id } });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save the book.');
+      setError(e instanceof Error ? e.message : t('newBook.couldNotSave'));
       setBusy(false);
     }
   }
@@ -54,34 +56,34 @@ export default function NewBookScreen() {
   return (
     <Screen
       back
-      title="Add by hand"
-      caption="Only the title is needed. The rest helps light the chapter ring.">
+      title={t('newBook.title')}
+      caption={t('newBook.caption')}>
       <View style={styles.form}>
         <TextField
-          label="Title"
+          label={t('newBook.titleField')}
           value={title}
           onChangeText={setTitle}
           autoFocus={!title}
           returnKeyType="next"
         />
-        <TextField label="Author" value={author} onChangeText={setAuthor} returnKeyType="next" />
+        <TextField label={t('newBook.author')} value={author} onChangeText={setAuthor} returnKeyType="next" />
         <View style={styles.row}>
           <View style={styles.half}>
-            <TextField label="Pages" value={pages} onChangeText={setPages} keyboardType="number-pad" />
+            <TextField label={t('newBook.pages')} value={pages} onChangeText={setPages} keyboardType="number-pad" />
           </View>
           <View style={styles.half}>
             <TextField
-              label="Chapters"
+              label={t('newBook.chapters')}
               value={chapters}
               onChangeText={setChapters}
               keyboardType="number-pad"
-              hint="Optional"
+              hint={t('newBook.optional')}
             />
           </View>
         </View>
         {error ? <Text tone="aurora">{error}</Text> : null}
         <View style={styles.action}>
-          <Button label="Add to my shelf" onPress={save} disabled={busy} />
+          <Button label={t('newBook.add')} onPress={save} disabled={busy} />
         </View>
       </View>
     </Screen>

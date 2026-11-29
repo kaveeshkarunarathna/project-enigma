@@ -18,6 +18,7 @@ import { CatalogError, coverUrl, lookupIsbn, type EditionBook } from '@/services
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { useFreeLimits } from '@/features/purchases/supporter';
+import { useTranslation } from 'react-i18next';
 
 type State =
   | { name: 'scanning' }
@@ -32,6 +33,7 @@ type State =
  * their hands. The camera only reads the barcode; no picture is taken.
  */
 export default function BarcodeScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { roomForBook } = useFreeLimits();
   const { colors } = useTheme();
@@ -51,7 +53,7 @@ export default function BarcodeScreen() {
       setState({
         name: 'error',
         isbn,
-        message: e instanceof CatalogError ? e.message : 'Something went wrong. Please try again.',
+        message: e instanceof CatalogError ? e.message : t('barcode.wentWrong'),
       });
     }
   }
@@ -96,8 +98,8 @@ export default function BarcodeScreen() {
   return (
     <Screen
       back
-      title="Scan the barcode"
-      caption="On the back cover. It finds your edition, so page numbers match your book.">
+      title={t('barcode.title')}
+      caption={t('barcode.caption')}>
       {state.name === 'scanning' ? (
         canScan ? (
           <View style={[styles.camera, { borderColor: colors.hairline }]}>
@@ -111,20 +113,17 @@ export default function BarcodeScreen() {
           </View>
         ) : Platform.OS !== 'web' ? (
           <View style={styles.block}>
-            <Text tone="mist">
-              The camera reads the barcode on the spot. Nothing is photographed or kept.
-            </Text>
+            <Text tone="mist">{t('barcode.cameraLine')}</Text>
             <View style={styles.actions}>
               <Button
-                label="Allow the camera"
+                label={t('barcode.allowCamera')}
                 onPress={async () => {
                   const r = await requestPermission();
                   if (!r.granted && !r.canAskAgain) {
                     setState({
                       name: 'error',
                       isbn: '',
-                      message:
-                        'The camera is off for Stellibria. You can allow it in Settings, or type the ISBN.',
+                      message: t('barcode.cameraOff'),
                     });
                   }
                 }}
@@ -132,14 +131,14 @@ export default function BarcodeScreen() {
             </View>
           </View>
         ) : (
-          <Text tone="mist">Scanning works in the phone app. Type the ISBN below instead.</Text>
+          <Text tone="mist">{t('barcode.web')}</Text>
         )
       ) : null}
 
       {state.name === 'looking' ? (
         <View style={styles.row} accessibilityLiveRegion="polite">
           <ActivityIndicator />
-          <Text tone="mist">Looking up {formatIsbn(state.isbn)}…</Text>
+          <Text tone="mist">{t('barcode.looking', { isbn: formatIsbn(state.isbn) })}</Text>
         </View>
       ) : null}
 
@@ -153,44 +152,41 @@ export default function BarcodeScreen() {
               <Text variant="caption">
                 {[
                   state.book.pageCount
-                    ? `${state.book.pageCount} pages in this edition`
-                    : 'Page count unknown',
+                    ? t('barcode.pagesInEdition', { count: state.book.pageCount })
+                    : t('barcode.pagesUnknown'),
                   state.book.publisher,
                   state.book.firstPublished
-                    ? `first published ${formatYear(state.book.firstPublished)}`
+                    ? t('barcode.firstPublished', { year: formatYear(state.book.firstPublished) })
                     : null,
                 ]
                   .filter(Boolean)
-                  .join(', ')}
+                  .join(t('common.listSeparator'))}
               </Text>
             </View>
           </View>
           <View style={styles.actions}>
-            <Button label="Start reading" onPress={() => add(state.book, 'reading')} disabled={busy} />
+            <Button label={t('book.startReading')} onPress={() => add(state.book, 'reading')} disabled={busy} />
             <Button
               kind="quiet"
-              label="Want to read"
+              label={t('books.status_want')}
               onPress={() => add(state.book, 'want')}
               disabled={busy}
             />
           </View>
-          <Link label="Not this book? Scan again" onPress={again} />
+          <Link label={t('barcode.notThisBook')} onPress={again} />
         </View>
       ) : null}
 
       {state.name === 'missing' ? (
         <View style={styles.block}>
-          <Text tone="mist">
-            The catalog does not know {formatIsbn(state.isbn)} yet. Add it by hand; the page count is on the
-            last page.
-          </Text>
+          <Text tone="mist">{t('barcode.missing', { isbn: formatIsbn(state.isbn) })}</Text>
           <View style={styles.actions}>
             <Button
-              label="Add it by hand"
+              label={t('barcode.addByHand')}
               onPress={() => router.replace({ pathname: '/book/new', params: { isbn: state.isbn } })}
             />
           </View>
-          <Link label="Scan again" onPress={again} />
+          <Link label={t('barcode.scanAgain')} onPress={again} />
         </View>
       ) : null}
 
@@ -199,24 +195,24 @@ export default function BarcodeScreen() {
           <Text tone="aurora">{state.message}</Text>
           {state.isbn ? (
             <View style={styles.actions}>
-              <Button kind="quiet" label="Try again" onPress={() => look(state.isbn)} />
+              <Button kind="quiet" label={t('common.tryAgain')} onPress={() => look(state.isbn)} />
             </View>
           ) : null}
-          <Link label="Scan again" onPress={again} />
+          <Link label={t('barcode.scanAgain')} onPress={again} />
         </View>
       ) : null}
 
       {state.name === 'scanning' || state.name === 'error' ? (
         <View style={styles.block}>
           <TextField
-            label="Or type the ISBN"
+            label={t('barcode.typeIsbn')}
             value={typed}
             onChangeText={setTyped}
             keyboardType="number-pad"
             placeholder="978…"
-            hint="Above the barcode, 10 or 13 digits."
+            hint={t('barcode.isbnHint')}
             note={
-              typed.replace(/\D/g, '').length >= 10 && !typedIsbn ? 'That number does not check out.' : null
+              typed.replace(/\D/g, '').length >= 10 && !typedIsbn ? t('barcode.badIsbn') : null
             }
           />
           <View style={styles.actions}>
