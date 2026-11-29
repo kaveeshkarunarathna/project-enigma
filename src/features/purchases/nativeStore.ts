@@ -5,6 +5,7 @@ import { productById, type Owned, type Product } from '@/domain/purchases';
 import { periodDays } from '@/domain/plus';
 
 import type { BuyOutcome, Price, Store } from './store';
+import { t } from '@/i18n';
 
 type IapProduct = ExpoIap.Product;
 type Purchase = ExpoIap.Purchase;
@@ -155,15 +156,15 @@ export function createNativeStore(
       return out;
     },
     async buy(product): Promise<BuyOutcome> {
-      if (!(await connect())) return { status: 'error', message: 'The store cannot be reached right now.' };
-      if (waiting.has(product.id)) return { status: 'error', message: 'That purchase is already open.' };
+      if (!(await connect())) return { status: 'error', message: t('store.unreachable') };
+      if (waiting.has(product.id)) return { status: 'error', message: t('store.alreadyOpen') };
       try {
         await load([product]);
       } catch {
-        return { status: 'error', message: 'The store cannot be reached right now.' };
+        return { status: 'error', message: t('store.unreachable') };
       }
       const item = catalogue.get(product.id);
-      if (!item) return { status: 'error', message: 'This is not on sale in your country yet.' };
+      if (!item) return { status: 'error', message: t('store.notOnSale') };
 
       const outcome = new Promise<BuyOutcome>((resolve) => {
         const timer = setTimeout(() => settle(product.id, { status: 'cancelled' }), BUY_TIMEOUT_MS);
@@ -259,10 +260,10 @@ function friendly(error: Partial<PurchaseError> | undefined): string {
     case 'service-disconnected':
     case 'service-timeout':
     case 'billing-unavailable':
-      return 'The store cannot be reached right now. Please try again in a while.';
+      return t('store.unreachableLater');
     case 'item-unavailable':
-      return 'This is not on sale in your country yet.';
+      return t('store.notOnSale');
     default:
-      return 'The purchase did not finish. Please try again in a while.';
+      return t('store.didNotFinish');
   }
 }

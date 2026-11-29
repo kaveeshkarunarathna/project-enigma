@@ -1,6 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BooksIcon, FeatherIcon, MoonIcon, PathIcon, StarIcon, type Icon } from './icons';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -12,12 +13,12 @@ import { SKY_CLOUDS } from '@/features/sky/look';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 
-const TABS: Record<string, { label: string; icon: Icon }> = {
-  index: { label: 'Sky', icon: StarIcon },
-  moonlog: { label: 'Moons', icon: MoonIcon },
-  shelf: { label: 'Shelf', icon: BooksIcon },
-  paths: { label: 'Paths', icon: PathIcon },
-  journal: { label: 'Journal', icon: FeatherIcon },
+const TABS: Record<string, { label: 'tabs.sky' | 'tabs.moons' | 'tabs.shelf' | 'tabs.paths' | 'tabs.journal'; icon: Icon }> = {
+  index: { label: 'tabs.sky', icon: StarIcon },
+  moonlog: { label: 'tabs.moons', icon: MoonIcon },
+  shelf: { label: 'tabs.shelf', icon: BooksIcon },
+  paths: { label: 'tabs.paths', icon: PathIcon },
+  journal: { label: 'tabs.journal', icon: FeatherIcon },
 };
 
 /**
@@ -28,6 +29,7 @@ const TABS: Record<string, { label: string; icon: Icon }> = {
  */
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const { colors, reduceMotion } = useTheme();
+  const { t } = useTranslation();
   // A small light glides under the active tab.
   const [slots, setSlots] = useState<Record<number, { x: number; w: number }>>({});
   const x = useSharedValue(-1);
@@ -66,7 +68,7 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
               <Pressable
                 key={route.key}
                 accessibilityRole="tab"
-                accessibilityLabel={tab.label}
+                accessibilityLabel={t(tab.label)}
                 accessibilityState={{ selected: active }}
                 onPress={() => {
                   if (!active) navigateToTab(route.key);
@@ -84,7 +86,7 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
                   color={active ? colors.starlight : colors.mist}
                 />
                 <Text variant="label" tone={active ? 'starlight' : 'mist'} style={styles.label}>
-                  {tab.label}
+                  {t(tab.label)}
                 </Text>
               </Pressable>
             );

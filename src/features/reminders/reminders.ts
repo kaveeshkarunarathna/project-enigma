@@ -7,6 +7,7 @@ import { listSessions } from '@/data/sessions';
 import { getSettings } from '@/data/settings';
 import { planReminders } from '@/domain/reminders';
 import { nightKey } from '@/domain/time';
+import { t } from '@/i18n';
 
 /**
  * Local notifications only: scheduled on the phone, no server and no push
@@ -44,8 +45,8 @@ async function planAgain(db: Db) {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, {
-      name: 'Evening reminder',
-      description: 'One quiet note at the time you choose.',
+      name: t('settings.reminderTitle'),
+      description: t('settings.reminderChannel'),
       importance: AndroidImportance.DEFAULT,
       sound: null,
       vibrationPattern: null,

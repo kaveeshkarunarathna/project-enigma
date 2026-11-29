@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { addDays } from './time';
 
 /**
@@ -71,6 +72,6 @@ export function finishLine(pagesLeft: number | null, pagesPerWeek: number): stri
   if (pagesLeft == null) return null;
   const weeks = weeksToFinish(pagesLeft, pagesPerWeek);
   if (weeks == null) return null;
-  if (weeks === 0) return 'The last page is close';
-  return weeks === 1 ? 'About a week to go at your pace' : `About ${weeks} weeks to go at your pace`;
+  if (weeks === 0) return t('pace.lastPageClose');
+  return t('pace.weeksToGo', { count: weeks });
 }

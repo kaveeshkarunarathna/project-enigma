@@ -2,6 +2,7 @@ import { BlurMask, Canvas, Circle, Group, Path, RadialGradient, Skia, vec } from
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { t } from '@/i18n';
 import { useTheme } from '@/theme/theme';
 import type { Palette } from '@/theme/tokens';
 
@@ -181,7 +182,7 @@ export function MoonCanvas({
             key={m.key}
             accessibilityRole="button"
             accessibilityLabel={m.label}
-            accessibilityHint="Opens the night"
+            accessibilityHint={t('moons.opensNight')}
             onPress={() => onPressMoon(m.key)}
             style={box}
           />

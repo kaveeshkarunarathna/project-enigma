@@ -20,6 +20,7 @@ import { getSettings } from '@/data/settings';
 import { usePurchasesOnLaunch } from '@/features/purchases/supporter';
 import { syncReminders } from '@/features/reminders/reminders';
 import { useSkiaReady } from '@/features/platform/useSkiaReady';
+import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -30,24 +31,29 @@ onDatabaseReady(async (db) => {
 });
 
 /**
- * Applies settings that reach the whole app: the chosen sky (theme), and the
- * evening reminders, planned again when the app opens, the reminder time
- * changes, or a reading session is logged.
+ * Applies settings that reach the whole app: the language, the chosen sky
+ * (theme), and the evening reminders, planned again when the app opens, the
+ * reminder time or language changes, or a reading session is logged.
  */
 function SettingsBridge({ children }: { children: ReactNode }) {
   const db = useDb();
   const { data: settings } = useLiveQuery(() => getSettings(db), ['settings']);
   const { data: latest } = useLiveQuery(() => listSessions(db, { limit: 1 }), ['sessions']);
   const reminderTime = settings?.reminderTime;
+  const language = settings?.language;
   const latestId = latest?.[0]?.id;
   usePurchasesOnLaunch();
 
   useEffect(() => {
     if (settings) syncReminders(db);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, reminderTime, latestId, !!settings]);
+  }, [db, reminderTime, latestId, language, !!settings]);
 
-  return <ThemeProvider preference={settings?.scheme ?? 'night'}>{children}</ThemeProvider>;
+  return (
+    <LocaleProvider preference={language}>
+      <ThemeProvider preference={settings?.scheme ?? 'night'}>{children}</ThemeProvider>
+    </LocaleProvider>
+  );
 }
 
 function RootStack() {

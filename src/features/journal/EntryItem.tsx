@@ -5,6 +5,7 @@ import { entryDate, KIND_LABEL } from './format';
 import { Pressable } from '@/components/Pressable';
 import { Text } from '@/components/Text';
 import type { JournalEntry } from '@/data/journal';
+import { t } from '@/i18n';
 import { space } from '@/theme/tokens';
 
 /**
@@ -15,17 +16,17 @@ export function EntryItem({ entry, note }: { entry: JournalEntry; note?: string 
   const meta = [
     entryDate(entry.createdAt),
     entry.bookTitle,
-    entry.kind === 'quote' && entry.quotePage ? `page ${entry.quotePage}` : null,
+    entry.kind === 'quote' && entry.quotePage ? t('journal.pageLower', { page: entry.quotePage }) : null,
   ]
     .filter(Boolean)
-    .join(', ');
+    .join(t('common.listSeparator'));
   const caption = note ? `${meta}  ·  ${note}` : meta;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${KIND_LABEL[entry.kind]}, ${caption}. ${entry.quoteText ?? entry.body}`}
-      accessibilityHint="Opens the entry"
+      accessibilityHint={t('journal.opensEntry')}
       haptic={false}
       onPress={() => router.push({ pathname: '/journal/[id]', params: { id: entry.id } })}
       style={styles.item}>

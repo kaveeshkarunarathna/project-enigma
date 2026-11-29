@@ -1,4 +1,5 @@
 import { useMemo, type ComponentRef, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import Svg, {
   ClipPath,
@@ -18,6 +19,8 @@ import { cardSky, NAME_WIDTH as NAME_W } from '@/domain/cardSky';
 import { CARD_SIZE, CARD_WORDMARK, cardFigures, type CardShape, type CardSummary } from '@/domain/skyCard';
 import type { StarChart } from '@/domain/starChart';
 import { cardBackdrop } from '@/features/share/cardBackdrop';
+import { useLanguage } from '@/i18n/LocaleProvider';
+import { scriptType } from '@/i18n/script';
 import { fontFamily, night as palette } from '@/theme/tokens';
 
 export type CardView = ComponentRef<typeof View>;
@@ -73,6 +76,8 @@ const W = 360;
  * whatever the app's own theme.
  */
 export function SkyCard({ ref, shape, width, chart, from, summary, period, showTitles }: Props) {
+  const { t } = useTranslation();
+  const language = useLanguage();
   const L = LAYOUT[shape];
   const H = CARD_SIZE[shape].height;
   const k = width / W;
@@ -102,7 +107,9 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
   const stars = sky?.stars ?? [];
 
   const figures = cardFigures(summary);
-  const t = (style: TextStyle): TextStyle => style;
+  const st = (style: TextStyle): TextStyle => style;
+  // Translated words follow their script's type rules; book titles and the wordmark keep Latin tracking.
+  const tr = (style: TextStyle): TextStyle => scriptType(style, language.script);
 
   return (
     <View
@@ -110,7 +117,10 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
       collapsable={false}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Your reading sky card. ${period}. ${figures.map((f) => `${f.value} ${f.unit}`).join(', ')}.`}
+      accessibilityLabel={t('share.a11yCard', {
+        period,
+        figures: figures.map((f) => `${f.value} ${f.unit}`).join(t('common.listSeparator')),
+      })}
       style={{ width, height, backgroundColor: palette.night, overflow: 'hidden' }}>
       {backdrop ? (
         <Image source={{ uri: backdrop }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
@@ -242,7 +252,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
           <Text
             allowFontScaling={false}
             numberOfLines={2}
-            style={t({
+            style={st({
               fontFamily: fontFamily.serifItalic,
               fontSize: (n.complete ? 12.5 : 11) * k,
               lineHeight: (n.complete ? 16 : 14) * k,
@@ -258,13 +268,13 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
       <View style={[styles.abs, { left: 24 * k, top: L.head * k, right: 96 * k }]}>
         <Text
           allowFontScaling={false}
-          style={t({ ...label, fontSize: 10 * k, letterSpacing: 3.2 * k, color: palette.mist })}>
-          My reading sky
+          style={tr({ ...label, fontSize: 10 * k, letterSpacing: 3.2 * k, color: palette.mist })}>
+          {t('share.cardHeading')}
         </Text>
         <Text
           allowFontScaling={false}
           numberOfLines={1}
-          style={t({
+          style={tr({
             ...heading,
             fontSize: L.title * k,
             letterSpacing: L.title * 0.2 * k,
@@ -280,8 +290,8 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
           style={[styles.abs, styles.center, { left: 0, right: 0, top: (skyBox.y + skyBox.h * 0.42) * k }]}>
           <Text
             allowFontScaling={false}
-            style={t({ ...label, fontSize: 11 * k, letterSpacing: 3 * k, color: palette.mist })}>
-            The first star is waiting
+            style={tr({ ...label, fontSize: 11 * k, letterSpacing: 3 * k, color: palette.mist })}>
+            {t('share.firstStarWaiting')}
           </Text>
         </View>
       ) : null}
@@ -296,7 +306,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
           <View key={f.unit} style={{ flex: f.unit.length > 9 ? 1.35 : 1 }}>
             <Text
               allowFontScaling={false}
-              style={t({
+              style={st({
                 fontFamily: fontFamily.light,
                 fontSize: L.number * k,
                 lineHeight: L.number * 1.2 * k,
@@ -307,8 +317,8 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             </Text>
             <Text
               allowFontScaling={false}
-              numberOfLines={1}
-              style={t({
+              numberOfLines={language.script === 'latin' ? 1 : 2}
+              style={tr({
                 ...label,
                 fontSize: 9 * k,
                 letterSpacing: 1.8 * k,
@@ -338,7 +348,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
                 <Text
                   allowFontScaling={false}
                   numberOfLines={1}
-                  style={t({
+                  style={st({
                     ...heading,
                     flex: 1,
                     fontSize: 10.5 * k,
@@ -355,7 +365,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
             <Text
               allowFontScaling={false}
               numberOfLines={1}
-              style={t({ ...heading, fontSize: 9.5 * k, letterSpacing: 1.8 * k, color: palette.starlight })}>
+              style={st({ ...heading, fontSize: 9.5 * k, letterSpacing: 1.8 * k, color: palette.starlight })}>
               {summary.titles.join('  ·  ')}
             </Text>
           </View>
@@ -365,7 +375,7 @@ export function SkyCard({ ref, shape, width, chart, from, summary, period, showT
       <View style={[styles.abs, styles.center, { left: 0, right: 0, top: L.mark * k }]}>
         <Text
           allowFontScaling={false}
-          style={t({
+          style={st({
             ...heading,
             fontSize: 11 * k,
             letterSpacing: 6 * k,

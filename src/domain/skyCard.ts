@@ -3,7 +3,10 @@
  * the titles the reader chose to show. Journal text, quotes and notes never
  * reach the card.
  */
-import { monthName, nightKey } from './time';
+import { t } from '@/i18n';
+import { formatMonthYear, formatNumber } from '@/i18n/format';
+
+import { nightKey } from './time';
 
 export type CardShape = 'story' | 'square';
 export type CardPeriod = 'month' | 'all';
@@ -51,8 +54,8 @@ export function periodStart(period: CardPeriod, today: string): string | null {
 
 /** "November 2026", or "All my nights". */
 export function periodLabel(period: CardPeriod, today: string): string {
-  if (period === 'all') return 'All my nights';
-  return `${monthName(Number(today.slice(5, 7)) - 1)} ${today.slice(0, 4)}`;
+  if (period === 'all') return t('card.allMyNights');
+  return formatMonthYear(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1);
 }
 
 /** Adds up a period. `sessions` may hold more than the period; it is filtered here. */
@@ -99,31 +102,27 @@ export function cardSummary(
 
 /** Time read, short: "45 min", "6 h", "12 h". */
 export function cardTime(minutes: number): { value: string; unit: string } {
-  if (minutes < 120) return { value: String(minutes), unit: minutes === 1 ? 'minute' : 'minutes' };
+  if (minutes < 120) return { value: formatNumber(minutes), unit: t('card.minutes', { count: minutes }) };
   const hours = Math.round(minutes / 60);
-  return { value: String(hours), unit: 'hours' };
+  return { value: formatNumber(hours), unit: t('card.hours', { count: hours }) };
 }
 
 /** Up to three numbers for the card, skipping ones that are zero (except nights). */
 export function cardFigures(summary: CardSummary): { value: string; unit: string }[] {
   const figures: { value: string; unit: string }[] = [
-    { value: formatCount(summary.nights), unit: summary.nights === 1 ? 'night' : 'nights' },
+    { value: formatNumber(summary.nights), unit: t('card.nights', { count: summary.nights }) },
   ];
   if (summary.pages > 0)
-    figures.push({ value: formatCount(summary.pages), unit: summary.pages === 1 ? 'page' : 'pages' });
+    figures.push({ value: formatNumber(summary.pages), unit: t('card.pages', { count: summary.pages }) });
   if (summary.finished > 0) {
     figures.push({
-      value: formatCount(summary.finished),
-      unit: summary.finished === 1 ? 'book finished' : 'books finished',
+      value: formatNumber(summary.finished),
+      unit: t('card.booksFinished', { count: summary.finished }),
     });
   } else if (summary.minutes > 0) {
     figures.push(cardTime(summary.minutes));
   }
   return figures.slice(0, 3);
-}
-
-function formatCount(n: number): string {
-  return n.toLocaleString('en-US');
 }
 
 /** File name for the shared image. */
