@@ -17,7 +17,8 @@ export type PlusFeature =
   | 'suggestions'
   | 'classics'
   | 'skyColours'
-  | 'cardStyles';
+  | 'cardStyles'
+  | 'appIcons';
 
 /** Free limits. */
 export const FREE_LIMITS = {
@@ -65,6 +66,10 @@ export const PLUS_FEATURES: Record<PlusFeature, { title: string; line: string }>
     title: 'More ways to share your sky',
     line: 'Share your sky as gold foil or as a printed star chart. The Night card stays free.',
   },
+  appIcons: {
+    title: 'An icon of your own',
+    line: 'Put Stellibria on your home screen in Aurora, Rose dusk, Deep ocean or Gold.',
+  },
 };
 
 /** The order Plus is listed on its page. */
@@ -78,6 +83,7 @@ export const PLUS_LIST: PlusFeature[] = [
   'classics',
   'skyColours',
   'cardStyles',
+  'appIcons',
 ];
 
 export function isPlusFeature(x: unknown): x is PlusFeature {

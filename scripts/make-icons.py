@@ -24,14 +24,14 @@ def rotate_point(cx, cy, x, y):
     dx, dy = x - cx, y - cy
     return cx + dx * math.cos(t) + dy * math.sin(t), cy - dx * math.sin(t) + dy * math.cos(t)
 
-def mark(size, scale, bg=None, mono=None, glow=True, stars=True):
+def mark(size, scale, bg=None, mono=None, glow=True, stars=True, ring_colour=AURORA):
     S = size * SS
     img = Image.new('RGBA', (S, S), bg + (255,) if bg else (0, 0, 0, 0))
     cx = cy = S / 2
     r = S * 0.22 * scale
     rx, ry = r * 1.85, r * 0.5
     w = max(SS * 2, S * 0.02 * scale)
-    ring = mono or AURORA
+    ring = mono or ring_colour
 
     if glow and not mono:
         g = Image.new('RGBA', (S, S), (0, 0, 0, 0))
@@ -90,3 +90,21 @@ mark(1024, 0.72, mono=(255, 255, 255)).save(f'{out}/android-icon-monochrome.png'
 mark(512, 1.0).save(f'{out}/splash-icon.png')
 mark(48, 1.15, bg=NIGHT, glow=False, stars=False).save(f'{out}/favicon.png')
 mark(96, 1.1, mono=(255, 255, 255)).save(f'{out}/notification-icon.png')
+
+# Alternate app icons for Stellibria Plus (expo-alternate-app-icons, see
+# docs/features/31-app-icons.md): the same mark on the night of each colourway,
+# with the orbit in that night's light. Names match ALT_ICONS in src/domain/appIcons.ts.
+ALT_ICONS = {
+    'Aurora': ((9, 30, 34), (150, 226, 196)),
+    'Rose': ((36, 20, 44), (228, 162, 184)),
+    'Ocean': ((9, 21, 50), (140, 182, 238)),
+    'Gold': ((14, 12, 26), (226, 196, 128)),
+}
+import os
+os.makedirs(f'{out}/alt', exist_ok=True)
+for name, (bg, ring) in ALT_ICONS.items():
+    slug = name.lower()
+    mark(1024, 1.0, bg=bg, ring_colour=ring).convert('RGB').save(f'{out}/alt/{slug}.png')
+    mark(1024, 0.72, ring_colour=ring).save(f'{out}/alt/{slug}-foreground.png')
+    mark(144, 1.0, bg=bg, glow=True, stars=False, ring_colour=ring).convert('RGB').save(f'{out}/alt/{slug}-preview.png')
+mark(144, 1.0, bg=NIGHT, glow=True, stars=False).convert('RGB').save(f'{out}/alt/default-preview.png')

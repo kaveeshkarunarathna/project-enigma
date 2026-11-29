@@ -18,8 +18,10 @@ import { useLiveQuery } from '@/data/live';
 import { DEFAULT_SETTINGS, getSettings, setSetting, type Settings } from '@/data/settings';
 import { daysSinceBackup } from '@/domain/backup';
 import { MEANING_DOWNLOAD_MB } from '@/domain/meaning';
+import { APP_ICON_COPY, APP_ICON_LIST, canUseAppIcon, type AppIconId } from '@/domain/appIcons';
 import { formatTime, REMINDER_TIMES } from '@/domain/reminders';
 import { shownSkyColour, SKY_COLOUR_COPY, SKY_COLOUR_LIST, SKY_COLOURS, type SkyColourId } from '@/domain/skyColours';
+import { APP_ICON_PREVIEWS, appIconsSupported, currentAppIcon, setAppIcon } from '@/features/appIcon/appIcon';
 import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { journalAsText } from '@/features/journal/exportText';
@@ -118,6 +120,8 @@ export default function SettingsScreen() {
 
       <SkyColourSection chosen={settings.skyColour} />
 
+      <AppIconSection />
+
       <MeaningSection />
 
       <Section title="Keep your sky safe">
@@ -191,6 +195,51 @@ function SkyColourSection({ chosen }: { chosen: SkyColourId }) {
         {plus
           ? 'The Sky’s deep space, and every screen at night.'
           : 'The Sky’s deep space, and every screen at night. Indigo is free; the others come with Plus.'}
+      </Text>
+    </Section>
+  );
+}
+
+function AppIconSection() {
+  const { plus } = usePlus();
+  const gate = usePlusGate();
+  const supported = appIconsSupported();
+  const [current, setCurrent] = useState<AppIconId>(() => currentAppIcon());
+  const [note, setNote] = useState<string | null>(null);
+
+  async function choose(id: AppIconId) {
+    if (!canUseAppIcon(id, plus) && !gate('appIcons')) return;
+    if (!supported) {
+      setNote('The icon changes in the full Stellibria app, not here.');
+      return;
+    }
+    try {
+      setCurrent(await setAppIcon(id));
+      setNote(null);
+    } catch {
+      setNote('The icon could not be changed. Please try again.');
+    }
+  }
+
+  return (
+    <Section title="App icon">
+      <View style={styles.swatches} accessibilityRole="radiogroup">
+        {APP_ICON_LIST.map((id) => (
+          <Swatch
+            key={id}
+            label={APP_ICON_COPY[id].label}
+            image={APP_ICON_PREVIEWS[id]}
+            selected={current === id}
+            locked={!canUseAppIcon(id, plus)}
+            onPress={() => choose(id)}
+          />
+        ))}
+      </View>
+      <Text variant="caption" style={styles.note}>
+        {note ??
+          (plus
+            ? 'How Stellibria looks on your home screen. Your phone may show a short note when it changes.'
+            : 'How Stellibria looks on your home screen. The other icons come with Plus.')}
       </Text>
     </Section>
   );

@@ -34,11 +34,11 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 28 | Stellibria Plus: freemium with lifetime, yearly (7-day trial) or monthly, a tip jar, restore purchases, all through the store with no account | Done (needs Play Console products to sell for real) |
 | 29 | Colours of the night (Plus): Aurora, Rose dusk and Deep ocean for the Sky and the night screens; Indigo, Night and Dawn stay free | Done |
 | 30 | Share-card styles (Plus): Gold foil and Star chart; the Night card stays free and takes your colour of the night | Done |
+| 31 | Alternate app icons (Plus): Aurora, Rose dusk, Deep ocean and Gold on the home screen | Done (needs a new build) |
 
 ## Later
 
 - Optional automatic cloud backup (the file backup in phase 14 covers phone changes for now)
 - A gentle, at most monthly note at reading milestones that mentions Plus (never a pop-up on launch)
-- More Plus: alternate app icons
 - Home screen widget with tonight's moon
 - iOS App Store release

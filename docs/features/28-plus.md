@@ -24,6 +24,7 @@ Monthly. There are no ads and no account either way.
 | | The classics library, read in the app |
 | | Colours of the night: Aurora, Rose dusk, Deep ocean ([phase 29](29-sky-colours.md)) |
 | | Share-card styles: Gold foil, Star chart ([phase 30](30-card-styles.md)) |
+| | App icons: Aurora, Rose dusk, Deep ocean, Gold ([phase 31](31-app-icons.md)) |
 | | A star beside your sky, first go at new colours |
 
 Limits never take away what a reader has: books already on the shelf and
