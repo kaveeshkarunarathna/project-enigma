@@ -171,8 +171,8 @@ less cautious reading, so it is not recommended.
 
 | Asset | Size | Source |
 | --- | --- | --- |
-| App icon | 512 × 512 PNG, 32-bit | `assets/images/icon.png` scaled to 512 (`sips -z 512 512 assets/images/icon.png --out play-icon.png` on a Mac) |
-| Feature graphic | 1024 × 500 PNG or JPG, no transparency | Crop of the promo poster (`promo/stellibria-promo-poster.jpg` in the project files): the moon, the wordmark and a constellation on indigo, no small text |
+| App icon | 512 × 512 PNG, 32-bit | `assets/store/play-icon-512.png` (the app icon, scaled) |
+| Feature graphic | 1024 × 500 PNG, no transparency | `assets/store/feature-graphic.png`: moon, wordmark, "Read a page. Light a star." and two constellations. Redraw with `node scripts/make-feature-graphic.js` |
 | Phone screenshots | 2 to 8, 1080 × 1920 (9:16) recommended | List below |
 
 ### Screenshots, in order

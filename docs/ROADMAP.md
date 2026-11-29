@@ -39,6 +39,7 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 33 | A gentle Plus note at a milestone: under a finished book, from the second, at most once in 30 days, never for Plus readers | Done |
 | 34 | The nightly questions and curated path notes in Spanish, Portuguese, French and German | Done (drafts need native review) |
 | 35 | Privacy in the app (Settings → Privacy policy), a finished policy, and a complete Play store listing | Done (needs a contact email) |
+| 36 | Ready for Google Play: eas.json build and submit profiles, version 1.0.0, minimal permissions, store graphics, a step-by-step launch checklist | Done (Play Console steps are Kaveesh's) |
 
 ## Later
 

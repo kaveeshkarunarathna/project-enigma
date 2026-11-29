@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Google Play service account key (eas submit). Never commit it.
+google-service-account.json
