@@ -17,6 +17,7 @@ import { useLiveQuery } from '@/data/live';
 import { syncCuratedPaths } from '@/data/paths';
 import { listSessions } from '@/data/sessions';
 import { getSettings } from '@/data/settings';
+import { usePurchasesOnLaunch } from '@/features/purchases/supporter';
 import { syncReminders } from '@/features/reminders/reminders';
 import { useSkiaReady } from '@/features/platform/useSkiaReady';
 import { ThemeProvider, useTheme } from '@/theme/theme';
@@ -39,6 +40,7 @@ function SettingsBridge({ children }: { children: ReactNode }) {
   const { data: latest } = useLiveQuery(() => listSessions(db, { limit: 1 }), ['sessions']);
   const reminderTime = settings?.reminderTime;
   const latestId = latest?.[0]?.id;
+  usePurchasesOnLaunch();
 
   useEffect(() => {
     if (settings) syncReminders(db);

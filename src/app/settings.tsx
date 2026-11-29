@@ -7,6 +7,7 @@ import { Chip } from '@/components/Chip';
 import { Pressable } from '@/components/Pressable';
 import { Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
+import { SupporterStar } from '@/components/SupporterStar';
 import { Text } from '@/components/Text';
 import { whisper } from '@/components/motion/Whisper';
 import { lastBackupAt, makeBackup, markBackedUp } from '@/data/backup';
@@ -21,6 +22,7 @@ import { shareBackup } from '@/features/backup/files';
 import { DEV_TOOLS } from '@/features/dev/sampleData';
 import { journalAsText } from '@/features/journal/exportText';
 import { cancelMeaningDownload, turnOffMeaning, turnOnMeaning, useMeaning } from '@/features/meaning/meaning';
+import { useSupporter } from '@/features/purchases/supporter';
 import { remindersAllowed, syncReminders } from '@/features/reminders/reminders';
 import { space } from '@/theme/tokens';
 
@@ -131,6 +133,8 @@ export default function SettingsScreen() {
         <Link label="Export your journal as text" onPress={exportJournal} />
       </Section>
 
+      <SupportSection />
+
       <Section title="About">
         <Text tone="mist" style={styles.note}>
           Stellibria {Constants.expoConfig?.version ?? ''}. Book facts and covers come from the Open Library
@@ -140,6 +144,24 @@ export default function SettingsScreen() {
         {DEV_TOOLS ? <Link label="Dev tools" onPress={() => router.push('/dev')} /> : null}
       </Section>
     </Screen>
+  );
+}
+
+function SupportSection() {
+  const { supporter, active } = useSupporter();
+  return (
+    <Section title="Support Stellibria" accessory={active ? <SupporterStar size={20} /> : undefined}>
+      <Text tone="mist" style={styles.note}>
+        {active
+          ? `Thank you for supporting Stellibria${supporter.via === 'lifetime' ? ' for life' : ''}. It keeps the app free of ads, and free for every reader.`
+          : 'Stellibria has no ads and no account. If it helps you read, you can help keep it going. Nothing here is ever locked.'}
+      </Text>
+      <Link
+        label={active ? 'Your support' : 'Ways to support'}
+        onPress={() => router.push('/supporter')}
+        tone="aurora"
+      />
+    </Section>
   );
 }
 

@@ -31,10 +31,12 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 25 | A sky in 3D: constellations brought close and turned by hand, orbits, planets, turning the sky, glass cards and a floating tab bar | Done |
 | 26 | The whole sky in 3D: turn it by hand, constellations at real depth, fly to a constellation | Done |
 | 27 | The share card shows the Sky: constellations with room between them, on deep space | Done |
+| 28 | Support Stellibria: lifetime, yearly or monthly supporter, a tip jar, restore purchases, all through the store with no account | Done (needs Play Console products to sell for real) |
 
 ## Later
 
 - Optional automatic cloud backup (the file backup in phase 14 covers phone changes for now)
-- Supporter in-app purchase, lifetime option and tip jar
+- A gentle, at most monthly thank-you note at reading milestones that mentions supporting (never a pop-up on launch)
+- Supporter perks: early paths and new sky colours, once they exist
 - Home screen widget with tonight's moon
 - iOS App Store release
