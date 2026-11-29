@@ -12,10 +12,12 @@ import { listBooks, type Book } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { useLiveQuery } from '@/data/live';
 import { bookCaption, STATUS_LABEL } from '@/features/books/format';
+import { useTranslation } from 'react-i18next';
 
 const ORDER: Book['status'][] = ['reading', 'want', 'paused', 'finished'];
 
 export default function ShelfScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { data: books, loading } = useLiveQuery(() => listBooks(db), ['books']);
 
@@ -26,28 +28,28 @@ export default function ShelfScreen() {
 
   return (
     <Screen
-      title="Your shelf"
+      title={t('shelf.title')}
       accessory={
         <View style={styles.accessory}>
-          <IconButton icon={BarcodeIcon} label="Scan a barcode" onPress={() => router.push('/barcode')} />
-          <IconButton icon={BooksIcon} label="Free classics" onPress={() => router.push('/classics')} />
-          <IconButton icon={PlusIcon} label="Find a book" onPress={() => router.push('/search')} />
+          <IconButton icon={BarcodeIcon} label={t('shelf.scanBarcode')} onPress={() => router.push('/barcode')} />
+          <IconButton icon={BooksIcon} label={t('shelf.freeClassics')} onPress={() => router.push('/classics')} />
+          <IconButton icon={PlusIcon} label={t('shelf.findBook')} onPress={() => router.push('/search')} />
         </View>
       }>
       {!loading && !groups.length ? (
         <EmptyState
-          heading="An empty shelf, for now"
-          body="Scan the barcode on the back of a book you are reading, search the catalog, or start a free classic."
+          heading={t('shelf.emptyHeading')}
+          body={t('shelf.emptyBody')}
           action={
             <View style={styles.actions}>
-              <Button label="Scan a barcode" onPress={() => router.push('/barcode')} />
-              <Button kind="quiet" label="Search" onPress={() => router.push('/search')} />
+              <Button label={t('shelf.scanBarcode')} onPress={() => router.push('/barcode')} />
+              <Button kind="quiet" label={t('shelf.search')} onPress={() => router.push('/search')} />
             </View>
           }
         />
       ) : null}
       {groups.map((g) => (
-        <Section key={g.status} title={`${STATUS_LABEL[g.status]} (${g.books.length})`}>
+        <Section key={g.status} title={t('shelf.groupTitle', { status: STATUS_LABEL[g.status], count: g.books.length })}>
           <View>
             {g.books.map((b) => (
               <BookRow
@@ -56,7 +58,7 @@ export default function ShelfScreen() {
                 author={b.author}
                 coverUrl={b.coverUrl}
                 caption={bookCaption(b)}
-                accessibilityHint="Opens the book"
+                accessibilityHint={t('sky.opensBook')}
                 onPress={() => router.push({ pathname: '/book/[id]', params: { id: b.id } })}
               />
             ))}

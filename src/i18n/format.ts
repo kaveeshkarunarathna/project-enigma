@@ -102,3 +102,8 @@ export function formatShortMonthYear(year: number, month: number): string {
 export function formatWeekday(date: Date): string {
   return isEnglish() ? EN_WEEKDAYS[date.getDay()] : intl(date, { weekday: 'long' });
 }
+
+/** "19 November". */
+export function formatDayMonth(date: Date): string {
+  return isEnglish() ? `${date.getDate()} ${EN_MONTHS[date.getMonth()]}` : intl(date, { day: 'numeric', month: 'long' });
+}

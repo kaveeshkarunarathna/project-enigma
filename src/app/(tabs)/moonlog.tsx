@@ -17,9 +17,11 @@ import { nightRecords, paceSessions, skyStats } from '@/data/sessions';
 import { setSetting } from '@/data/settings';
 import { GOAL_CHOICES, moonFor, weekMessage, type MoonState } from '@/domain/moonlog';
 import { readingPace } from '@/domain/pace';
-import { addDays, localDateKey, monthGrid, monthName, parseNightKey } from '@/domain/time';
+import { addDays, localDateKey, monthGrid, parseNightKey } from '@/domain/time';
+import { formatDayMonth, formatMonthYear, formatNumber, formatWeekdayInitial } from '@/i18n/format';
 import { useThisWeek } from '@/features/moonlog/useMoonLog';
 import { space } from '@/theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 const TARGETS = [3, 4, 5, 6, 7];
 
@@ -28,6 +30,7 @@ const TARGETS = [3, 4, 5, 6, 7];
  * when a reflection was written too. Nothing resets and nothing turns red.
  */
 export default function MoonLogScreen() {
+  const { t } = useTranslation();
   const db = useDb();
   const { week, today, settings } = useThisWeek();
   const [cursor, setCursor] = useState(() => {
@@ -57,7 +60,7 @@ export default function MoonLogScreen() {
     });
 
   return (
-    <Screen title="Moon Log" caption="One moon a night. It fills as you read.">
+    <Screen title={t('moons.title')} caption={t('moons.caption')}>
       <View style={styles.week}>
         <WeekStrip week={week} today={today} size={34} />
         <Text tone="mist" style={styles.center}>
@@ -66,12 +69,12 @@ export default function MoonLogScreen() {
       </View>
 
       <Section
-        title={`${monthName(cursor.month)} ${cursor.year}`}
+        title={formatMonthYear(cursor.year, cursor.month)}
         accessory={
           <View style={styles.nav}>
             <IconButton
               icon={CaretLeftIcon}
-              label="Previous month"
+              label={t('moons.prevMonth')}
               tone="mist"
               size={20}
               onPress={() => shift(-1)}
@@ -79,7 +82,7 @@ export default function MoonLogScreen() {
             {!isCurrentMonth ? (
               <IconButton
                 icon={CaretRightIcon}
-                label="Next month"
+                label={t('moons.nextMonth')}
                 tone="mist"
                 size={20}
                 onPress={() => shift(1)}
@@ -96,68 +99,66 @@ export default function MoonLogScreen() {
           moonAt={(night) => moonFor(byNight.get(night), night, settings.goalMinutes)}
         />
         <Text variant="caption">
-          {monthFull === 0
-            ? 'No full moons yet this month.'
-            : `${monthFull} full ${monthFull === 1 ? 'moon' : 'moons'} this month.`}
+          {monthFull === 0 ? t('moons.noneThisMonth') : t('moons.fullThisMonth', { count: monthFull })}
         </Text>
       </Section>
 
       {pace ? (
-        <Section title="Your pace">
+        <Section title={t('moons.paceTitle')}>
           <View style={styles.stats}>
             <Stat
               value={pace.pagesThisWeek}
-              label={pace.pagesThisWeek === 1 ? 'page this week' : 'pages this week'}
+              label={t('moons.pagesThisWeek', { count: pace.pagesThisWeek })}
             />
-            <Stat value={pace.pagesPerWeek} label="pages a week, lately" />
-            {pace.pagesPerHour ? <Stat value={pace.pagesPerHour} label="pages an hour" /> : null}
+            <Stat value={pace.pagesPerWeek} label={t('moons.pagesAWeek', { count: pace.pagesPerWeek })} />
+            {pace.pagesPerHour ? <Stat value={pace.pagesPerHour} label={t('moons.pagesAnHour', { count: pace.pagesPerHour })} /> : null}
           </View>
           <Text variant="caption">
             {pace.pagesPerWeek || pace.pagesThisWeek
-              ? 'From the pages you log, over the last four weeks. Any pace is a good pace.'
-              : 'Tell the lamp, or Log pages, where you stopped and your pages add up here.'}
+              ? t('moons.paceLine')
+              : t('moons.paceEmpty')}
           </Text>
         </Section>
       ) : null}
 
-      <Section title="Nightly goal">
+      <Section title={t('moons.goalTitle')}>
         <View style={styles.chips} accessibilityRole="radiogroup">
           {GOAL_CHOICES.map((g) => (
             <Chip
               key={g}
-              label={`${g} min`}
-              accessibilityLabel={`${g} minutes a night`}
+              label={t('moons.goalChip', { count: g })}
+              accessibilityLabel={t('settings.minutesANight', { count: g })}
               selected={settings.goalMinutes === g}
               onPress={() => setSetting(db, 'goalMinutes', g)}
             />
           ))}
         </View>
-        <Text variant="caption">Small on purpose. Changing it never rewrites past moons.</Text>
+        <Text variant="caption">{t('moons.goalLine')}</Text>
       </Section>
 
-      <Section title="Full moons for a complete week">
+      <Section title={t('moons.targetTitle')}>
         <View style={styles.chips} accessibilityRole="radiogroup">
-          {TARGETS.map((t) => (
+          {TARGETS.map((n) => (
             <Chip
-              key={t}
-              label={String(t)}
-              accessibilityLabel={`${t} of 7 nights`}
-              selected={settings.weeklyTarget === t}
-              onPress={() => setSetting(db, 'weeklyTarget', t)}
+              key={n}
+              label={formatNumber(n)}
+              accessibilityLabel={t('moons.targetA11y', { count: n })}
+              selected={settings.weeklyTarget === n}
+              onPress={() => setSetting(db, 'weeklyTarget', n)}
             />
           ))}
         </View>
-        <Text variant="caption">Any nights you like. There are no streaks to break.</Text>
+        <Text variant="caption">{t('moons.targetLine')}</Text>
       </Section>
 
       {stats ? (
-        <Section title="Since you began">
+        <Section title={t('moons.sinceTitle')}>
           <View style={styles.stats}>
-            <Stat value={stats.nightsRead} label={stats.nightsRead === 1 ? 'night read' : 'nights read'} />
-            <Stat value={stats.minutesRead} label="minutes" />
+            <Stat value={stats.nightsRead} label={t('moons.nightsRead', { count: stats.nightsRead })} />
+            <Stat value={stats.minutesRead} label={t('card.minutes', { count: stats.minutesRead })} />
             <Stat
               value={stats.booksFinished}
-              label={stats.booksFinished === 1 ? 'book finished' : 'books finished'}
+              label={t('card.booksFinished', { count: stats.booksFinished })}
             />
           </View>
         </Section>
@@ -165,6 +166,9 @@ export default function MoonLogScreen() {
     </Screen>
   );
 }
+
+/** A Monday-to-Sunday week (1 January 2024 was a Monday), for the weekday letters. */
+const MONDAY_FIRST = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));
 
 function MonthMoons({
   grid,
@@ -195,7 +199,7 @@ function MonthMoons({
               full: m.full,
               halo: m.halo,
               today: night === today,
-              label: `${parseNightKey(night).getDate()} ${monthName(month)}. ${moonLabel(m, today)}`,
+              label: `${formatDayMonth(parseNightKey(night))}. ${moonLabel(m, today)}`,
             },
           ];
         }),
@@ -204,9 +208,9 @@ function MonthMoons({
   return (
     <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <View style={styles.weekdays} importantForAccessibility="no-hide-descendants">
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+        {MONDAY_FIRST.map((d, i) => (
           <Text key={i} variant="caption" style={styles.weekday}>
-            {d}
+            {formatWeekdayInitial(d)}
           </Text>
         ))}
       </View>
