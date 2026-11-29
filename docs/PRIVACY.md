@@ -1,10 +1,14 @@
-# Stellibria privacy policy (draft)
+# Stellibria privacy policy
 
-_Draft for the Google Play and App Store listings. Kaveesh should review it,
-add a contact email, and publish it at a public URL before release._
+_Effective 2026-12-01. Stellibria is made by Kaveesh Karunarathna, an
+independent developer. Questions: **CONTACT_EMAIL** (see "Contact" below)._
 
 **Short version:** Stellibria keeps your reading life on your phone. There is
 no account, no tracking, no ads and no AI service. We never see your journal.
+
+**What we collect: nothing.** Stellibria has no server and no account system,
+so there is nowhere for your information to go. The rest of this page says
+exactly what does leave your phone, and why.
 
 ## What stays on your phone
 
@@ -89,13 +93,39 @@ sheet; the app uploads nothing.
 If you turn on the evening reminder, the app schedules notifications on your
 phone. No push service or server is involved.
 
+## Language and app icon
+
+Your choice of language, colour of the night and app icon are settings on
+your phone, like the rest. The app's language follows your phone's unless you
+pick one in Settings.
+
+## What Google Play and Apple see
+
+Google Play (and the App Store on iPhone) know that you installed Stellibria
+and, if you buy something, what you bought, as with any app. That is covered
+by their own privacy policies. Stellibria receives no statistics from them
+about you as a person.
+
 ## Children
 
 Stellibria does not collect personal information from anyone, including
 children.
 
+## Your rights
+
+Because everything is on your phone, you are in full control of it: you can
+see and edit your data in the app, export your journal, make a backup, and
+delete everything by deleting the app. We hold no copy, so there is nothing
+for us to send you or delete on our side. If you have a question, write to
+the contact address below.
+
+## Contact
+
+**CONTACT_EMAIL**
+
 ## Changes
 
-If this policy changes, the new version will be published here with its date.
+If this policy changes, the new version will be published here with its date,
+and the app will link to it from Settings → Privacy policy.
 
-_Last updated: 2026-11-22._
+_Last updated: 2026-11-29._

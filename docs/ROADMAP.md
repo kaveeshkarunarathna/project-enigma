@@ -38,6 +38,7 @@ Each phase lands as its own commit with a feature note in `docs/features/`.
 | 32 | Alternate app icons (Plus): Aurora, Rose dusk, Deep ocean and Gold on the home screen | Done (needs a new build) |
 | 33 | A gentle Plus note at a milestone: under a finished book, from the second, at most once in 30 days, never for Plus readers | Done |
 | 34 | The nightly questions and curated path notes in Spanish, Portuguese, French and German | Done (drafts need native review) |
+| 35 | Privacy in the app (Settings → Privacy policy), a finished policy, and a complete Play store listing | Done (needs a contact email) |
 
 ## Later
 
