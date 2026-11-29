@@ -84,6 +84,8 @@ import { useTonightsPath } from '@/features/paths/useTonightsPath';
 import { useSupporter } from '@/features/purchases/supporter';
 import { useStarChart } from '@/features/sky/useStarChart';
 import { SKY_CLOUDS } from '@/features/sky/look';
+import { FirstSteps } from '@/features/welcome/FirstSteps';
+import { useFirstSteps, useWelcomeOnFirstOpen } from '@/features/welcome/useWelcome';
 import { useTilt, type Tilt } from '@/features/sky/useTilt';
 import { useTheme } from '@/theme/theme';
 import { fontFamily, motion, radius, space } from '@/theme/tokens';
@@ -112,6 +114,8 @@ export default function SkyScreen() {
   const { data: recent } = useLiveQuery(() => paceSessions(db, addDays(today, -27)), ['sessions'], [today]);
   const { data: lastBackup } = useLiveQuery(() => lastBackupAt(db), ['settings']);
   const path = useTonightsPath(shelf, book);
+  useWelcomeOnFirstOpen();
+  const firstSteps = useFirstSteps();
   const pace = readingPace(recent ?? [], today);
   // The time of night is read once when the Sky opens; the colourway can change while it is open.
   const [openedAt] = useState(() => new Date());
@@ -511,6 +515,14 @@ export default function SkyScreen() {
             <StarGlance key={focus?.bookId} star={chosenStar} onClose={() => choose(null)} tilt={tilt} />
           ) : (
             <Ignite>
+              {firstSteps.visible && firstSteps.counts ? (
+                <FirstSteps
+                  counts={firstSteps.counts}
+                  bookId={book?.id ?? null}
+                  onHide={firstSteps.hide}
+                  tilt={tilt}
+                />
+              ) : null}
               <Glass tilt={tilt} style={styles.glassPad}>
                 {book ? <BookGlance book={book} onOpen={() => setSheet(true)} /> : <NoBookGlance />}
               </Glass>

@@ -78,6 +78,10 @@ function RootStack() {
           options={{ presentation: 'fullScreenModal', animation: reduceMotion ? 'none' : 'fade' }}
         />
         <Stack.Screen
+          name="welcome"
+          options={{ presentation: 'fullScreenModal', animation: reduceMotion ? 'none' : 'fade', gestureEnabled: false }}
+        />
+        <Stack.Screen
           name="lamp"
           options={{ presentation: 'fullScreenModal', animation: reduceMotion ? 'none' : 'fade' }}
         />
