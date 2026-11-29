@@ -45,7 +45,7 @@ Answer a short reflection prompt after reading, or save a few lines you loved.
 Scan a passage with your camera: the text is read on your phone and the photo
 is never kept.
 
-FREE CLASSICS
+CLASSICS IN THE APP
 Read public-domain classics right in the app (with Plus).
 
 SHARE YOUR SKY
