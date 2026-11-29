@@ -19,7 +19,6 @@ import { listSessions } from '@/data/sessions';
 import { getSettings } from '@/data/settings';
 import { usePurchasesOnLaunch } from '@/features/purchases/supporter';
 import { syncReminders } from '@/features/reminders/reminders';
-import { useSkiaReady } from '@/features/platform/useSkiaReady';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -85,8 +84,7 @@ export default function RootLayout() {
     Literata_400Regular_Italic,
   });
 
-  const skiaReady = useSkiaReady();
-  const ready = (fontsLoaded || fontError) && skiaReady;
+  const ready = fontsLoaded || fontError;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

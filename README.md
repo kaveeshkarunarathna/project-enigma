@@ -47,7 +47,12 @@ Scan the QR code with the iPhone camera and the app opens in Expo Go.
 For checking screens without a phone: `npx expo export --platform web`, then
 serve the `dist` folder with COOP/COEP headers (see
 [the lamp notes](docs/features/04-lamp.md#web-preview)). The real app is iOS
-and Android.
+and Android. `npx expo start --web` works too.
+
+The web build has to download Skia's WebAssembly (`public/canvaskit.wasm`)
+before any screen loads, because Skia's web API is built from that download
+when its module first runs. So the web entry, `index.web.js`, loads Skia and
+only then the router; phones use `index.js`, which starts the router at once.
 
 ## Checks
 
