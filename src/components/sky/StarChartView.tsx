@@ -13,6 +13,7 @@ import {
   type SkPath,
 } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -683,6 +684,7 @@ function ConstellationName({
   focused: boolean;
   look: Look;
 }) {
+  const { t } = useTranslation();
   const width = Math.min(c.box.w, 260);
   const { tilt, explore, reduceMotion } = look;
   const size = 1.1 - 0.3 * c.z;
@@ -712,7 +714,7 @@ function ConstellationName({
       </Text>
       {!c.complete ? (
         <Text variant="caption" style={styles.center}>
-          {c.finished} of {c.total} stars
+          {t('sky.chartProgress', { done: c.finished, count: c.total })}
         </Text>
       ) : null}
     </Animated.View>

@@ -107,16 +107,25 @@ export default function MoonLogScreen() {
         <Section title={t('moons.paceTitle')}>
           <View style={styles.stats}>
             <Stat
+              style={styles.third}
               value={pace.pagesThisWeek}
               label={t('moons.pagesThisWeek', { count: pace.pagesThisWeek })}
             />
-            <Stat value={pace.pagesPerWeek} label={t('moons.pagesAWeek', { count: pace.pagesPerWeek })} />
-            {pace.pagesPerHour ? <Stat value={pace.pagesPerHour} label={t('moons.pagesAnHour', { count: pace.pagesPerHour })} /> : null}
+            <Stat
+              style={styles.third}
+              value={pace.pagesPerWeek}
+              label={t('moons.pagesAWeek', { count: pace.pagesPerWeek })}
+            />
+            {pace.pagesPerHour ? (
+              <Stat
+                style={styles.third}
+                value={pace.pagesPerHour}
+                label={t('moons.pagesAnHour', { count: pace.pagesPerHour })}
+              />
+            ) : null}
           </View>
           <Text variant="caption">
-            {pace.pagesPerWeek || pace.pagesThisWeek
-              ? t('moons.paceLine')
-              : t('moons.paceEmpty')}
+            {pace.pagesPerWeek || pace.pagesThisWeek ? t('moons.paceLine') : t('moons.paceEmpty')}
           </Text>
         </Section>
       ) : null}
@@ -154,9 +163,18 @@ export default function MoonLogScreen() {
       {stats ? (
         <Section title={t('moons.sinceTitle')}>
           <View style={styles.stats}>
-            <Stat value={stats.nightsRead} label={t('moons.nightsRead', { count: stats.nightsRead })} />
-            <Stat value={stats.minutesRead} label={t('card.minutes', { count: stats.minutesRead })} />
             <Stat
+              style={styles.third}
+              value={stats.nightsRead}
+              label={t('moons.nightsRead', { count: stats.nightsRead })}
+            />
+            <Stat
+              style={styles.third}
+              value={stats.minutesRead}
+              label={t('card.minutes', { count: stats.minutesRead })}
+            />
+            <Stat
+              style={styles.third}
               value={stats.booksFinished}
               label={t('card.booksFinished', { count: stats.booksFinished })}
             />
@@ -235,5 +253,7 @@ const styles = StyleSheet.create({
   weekdays: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', fontStyle: 'normal', fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingVertical: space.md },
-  stats: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space.md },
+  stats: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingVertical: space.md },
+  /** Equal columns, so a long label ("SOIRS DE LECTURE") never squeezes a neighbour mid-word. */
+  third: { flex: 1 },
 });

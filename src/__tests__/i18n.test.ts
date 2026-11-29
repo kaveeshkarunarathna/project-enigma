@@ -56,6 +56,14 @@ describe('the locale files', () => {
     expect(new Set(codes).size).toBe(codes.length);
   });
 
+  it('are listed in app.json, so Android offers them in per-app language settings', () => {
+    const app = require('../../app.json') as { expo: { plugins: unknown[] } };
+    const entry = app.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-localization') as
+      | [string, { supportedLocales: string[] }]
+      | undefined;
+    expect(entry?.[1].supportedLocales).toEqual(LANGUAGES.map((l) => l.intl));
+  });
+
   for (const lang of LANGUAGES.filter((l) => l.code !== 'en')) {
     describe(lang.englishName, () => {
       const messages = lang.messages as Messages;

@@ -28,6 +28,7 @@ export const en = {
     back: 'One page back',
     on: 'One page on',
     a11yOf: '{{label}}, of {{total}}',
+    ofTotal: 'of {{total}}',
   },
   books: {
     chapterOf: 'Chapter {{chapter}} of {{total}}',
@@ -178,6 +179,8 @@ export const en = {
     a11yComplete: 'complete constellations: {{names}}',
     a11yGoing_one: '{{name}}, {{done}} of {{count}} star',
     a11yGoing_other: '{{name}}, {{done}} of {{count}} stars',
+    chartProgress_one: '{{done}} of {{count}} star',
+    chartProgress_other: '{{done}} of {{count}} stars',
     title: 'Your sky',
     emptyTitle: 'Your first star is waiting',
     emptyLine: 'Finish a book and it lights up here. Follow a path and its books join into a constellation.',

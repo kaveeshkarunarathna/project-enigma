@@ -74,7 +74,13 @@
         }
       ],
       "expo-iap",
-      "expo-localization"
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false,
+          "supportedLocales": ["en", "es", "pt-BR", "fr", "de"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

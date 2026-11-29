@@ -80,7 +80,7 @@ export function PageStepper({ value, onChange, from, total, label: labelProp }: 
         />
         {total ? (
           <Text tone="mist" numberOfLines={1} style={styles.total}>
-            of {total}
+            {t('stepper.ofTotal', { total })}
           </Text>
         ) : null}
       </View>

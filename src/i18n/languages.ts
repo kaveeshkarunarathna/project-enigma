@@ -1,7 +1,8 @@
 /**
  * The languages Stellibria speaks, in the order the Settings picker shows them.
  *
- * Adding a language is one new file in `./locales` plus one line here. See
+ * Adding a language is one new file in `./locales`, one line here and its
+ * locale tag in app.json (a test checks the last). See
  * docs/LOCALIZATION.md.
  */
 import { de } from './locales/de';

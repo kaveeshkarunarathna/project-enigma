@@ -27,6 +27,7 @@ export const de: Translation = {
     back: 'Eine Seite zurück',
     on: 'Eine Seite weiter',
     a11yOf: '{{label}}, von {{total}}',
+    ofTotal: 'von {{total}}',
   },
   books: {
     chapterOf: 'Kapitel {{chapter}} von {{total}}',
@@ -177,6 +178,8 @@ export const de: Translation = {
     a11yComplete: 'vollständige Sternbilder: {{names}}',
     a11yGoing_one: '{{name}}, {{done}} von {{count}} Stern',
     a11yGoing_other: '{{name}}, {{done}} von {{count}} Sternen',
+    chartProgress_one: '{{done}} von {{count}} Stern',
+    chartProgress_other: '{{done}} von {{count}} Sternen',
     title: 'Dein Himmel',
     emptyTitle: 'Dein erster Stern wartet',
     emptyLine: 'Beende ein Buch, und es leuchtet hier auf. Folge einem Pfad, und seine Bücher werden zu einem Sternbild.',

@@ -27,6 +27,7 @@ export const fr: Translation = {
     back: 'Une page en arrière',
     on: 'Une page de plus',
     a11yOf: '{{label}}, sur {{total}}',
+    ofTotal: 'sur {{total}}',
   },
   books: {
     chapterOf: 'Chapitre {{chapter}} sur {{total}}',
@@ -177,6 +178,8 @@ export const fr: Translation = {
     a11yComplete: 'constellations complètes : {{names}}',
     a11yGoing_one: '{{name}}, {{done}} étoile sur {{count}}',
     a11yGoing_other: '{{name}}, {{done}} étoiles sur {{count}}',
+    chartProgress_one: '{{done}} étoile sur {{count}}',
+    chartProgress_other: '{{done}} étoiles sur {{count}}',
     title: 'Ton ciel',
     emptyTitle: 'Ta première étoile t’attend',
     emptyLine: 'Termine un livre et il s’allume ici. Suis un parcours et ses livres forment une constellation.',

@@ -12,6 +12,7 @@
 | Fonts | `@expo-google-fonts/gloock`, `@expo-google-fonts/literata` |
 | Icons | `phosphor-react-native` (light weight) |
 | Haptics | `expo-haptics` |
+| Localization | `i18next`, `react-i18next`, `expo-localization` (see LOCALIZATION.md) |
 | Search by meaning (optional) | `react-native-executorch` (all-MiniLM-L6-v2 on the phone) |
 
 Everything above runs in Expo Go except the page scanner and search by
@@ -35,6 +36,7 @@ src/
                    journal, paths, settings), plus useLiveQuery.
   features/        Feature helpers shared by several screens (formatting, hooks).
   services/        Device and network services: the Open Library catalog (book facts and covers), Project Gutenberg downloads for the free classics, and the on-device page scanner.
+  i18n/            Languages, locale files, t(), date and number formatting.
   domain/          Pure rules: nights, Moon Log, progress, quotes. No React, no SQL.
   theme/           Design tokens and the theme provider.
   __tests__/       Unit tests (Jest). Data tests run on in-memory SQLite.
@@ -51,6 +53,8 @@ Non-route code never lives in `src/app/`. Imports use the `@/` alias for `src/`.
   is on.
 - Shared values are read and written with `.get()` and `.set()` so the React
   Compiler stays happy.
+- User-facing text comes from `src/i18n/locales/en.ts` through `t()`, never
+  hard-coded in screens. Dates and numbers go through `src/i18n/format.ts`.
 - `ios/` and `android/` are generated. Configure native behaviour in `app.json`.
 
 ## Data flow

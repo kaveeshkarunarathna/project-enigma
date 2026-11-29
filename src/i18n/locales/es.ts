@@ -26,6 +26,7 @@ export const es: Translation = {
     back: 'Una página atrás',
     on: 'Una página más',
     a11yOf: '{{label}}, de {{total}}',
+    ofTotal: 'de {{total}}',
   },
   books: {
     chapterOf: 'Capítulo {{chapter}} de {{total}}',
@@ -176,6 +177,8 @@ export const es: Translation = {
     a11yComplete: 'constelaciones completas: {{names}}',
     a11yGoing_one: '{{name}}, {{done}} de {{count}} estrella',
     a11yGoing_other: '{{name}}, {{done}} de {{count}} estrellas',
+    chartProgress_one: '{{done}} de {{count}} estrella',
+    chartProgress_other: '{{done}} de {{count}} estrellas',
     title: 'Tu cielo',
     emptyTitle: 'Tu primera estrella te espera',
     emptyLine: 'Termina un libro y se encenderá aquí. Sigue una ruta y sus libros formarán una constelación.',
