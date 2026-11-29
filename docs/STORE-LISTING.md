@@ -46,15 +46,28 @@ Scan a passage with your camera: the text is read on your phone and the photo
 is never kept.
 
 FREE CLASSICS
-Read public-domain classics right in the app.
+Read public-domain classics right in the app (with Plus).
 
 SHARE YOUR SKY
-Share a picture of your sky as a story or a square. Your journal never
-appears on it.
+Share a picture of your sky as a story or a square, in your colour of the
+night. Your journal never appears on it.
+
+STELLIBRIA PLUS
+The tracker is free, with no ads. Plus is for going further: unlimited books
+on your shelf, every reading path at once and your own paths, quotes from
+the page, search your journal by meaning, book suggestions, the classics
+library, new colours of the night (Aurora, Rose dusk, Deep ocean), gold-foil
+and star-chart share cards, and app icons of your own. Lifetime, yearly
+(with a 7-day free trial) or monthly, through Google Play. No account.
 
 PRIVATE BY DESIGN
 Everything stays on your phone. No account, no ads, no tracking. Back up to a
 file you keep, and restore it on a new phone.
+
+## In-app purchases (Play Console "Contains in-app purchases")
+
+Yes: Stellibria Plus (lifetime, yearly, monthly) and optional tips. See
+[phase 28](features/28-plus.md) for the product ids.
 
 ## Keywords (App Store, 100 characters max)
 

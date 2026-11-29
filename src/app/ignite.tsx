@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -13,14 +13,19 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { Glass } from '@/components/Glass';
+import { Pressable } from '@/components/Pressable';
 import { BookStar } from '@/components/sky/BookStar';
 import { SkyBackdrop } from '@/components/art/SkyBackdrop';
 import { Text } from '@/components/Text';
-import { getBook } from '@/data/books';
+import { getBook, listBooks } from '@/data/books';
 import { useDb } from '@/data/DataProvider';
 import { useLiveQuery } from '@/data/live';
 import { listSessions } from '@/data/sessions';
+import { getState, setState } from '@/data/settings';
+import { PLUS_NOTE_COPY, plusNoteDue } from '@/domain/plusNote';
 import { ringSize } from '@/domain/progress';
+import { showPlus, usePlus } from '@/features/purchases/supporter';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 
@@ -39,6 +44,7 @@ export default function IgniteScreen() {
 
   const glow = useSharedValue(reduceMotion ? 1 : 0);
   const text = useSharedValue(reduceMotion ? 1 : 0);
+  const note = usePlusNote();
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -96,11 +102,55 @@ export default function IgniteScreen() {
           ) : null}
         </Animated.View>
       </View>
+      {note.books ? (
+        <Animated.View style={textStyle}>
+          <Glass style={styles.note} strength={0.8}>
+            <Text variant="heading">{PLUS_NOTE_COPY.title(note.books)}</Text>
+            <Text tone="mist">{PLUS_NOTE_COPY.line}</Text>
+            <View style={styles.noteLinks}>
+              <Pressable accessibilityRole="button" haptic={false} onPress={() => showPlus()} style={styles.link}>
+                <Text tone="aurora">{PLUS_NOTE_COPY.more}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" haptic={false} onPress={note.dismiss} style={styles.link}>
+                <Text tone="mist">{PLUS_NOTE_COPY.notNow}</Text>
+              </Pressable>
+            </View>
+          </Glass>
+        </Animated.View>
+      ) : null}
       <View style={styles.cta}>
         <Button label="Back to tonight" onPress={() => router.dismissTo('/')} />
       </View>
     </View>
   );
+}
+
+/**
+ * The gentle Plus note under a finished book (see `plusNote.ts`). Decided
+ * once when the screen opens, and remembered as shown straight away, so it
+ * never comes back within the month however the reader leaves.
+ */
+function usePlusNote(): { books: number; dismiss: () => void } {
+  const db = useDb();
+  const { plus, loading } = usePlus();
+  const [books, setBooks] = useState(0);
+  useEffect(() => {
+    if (loading) return;
+    let alive = true;
+    (async () => {
+      const finished = (await listBooks(db, 'finished')).length;
+      const lastShown = await getState<string>(db, 'plusNote');
+      if (!alive || !plusNoteDue({ plus, finishedBooks: finished, lastShown, now: new Date() })) return;
+      await setState(db, 'plusNote', new Date().toISOString());
+      if (alive) setBooks(finished);
+    })().catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // Decided once per finished book, not again when Plus loads or changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db, loading]);
+  return { books, dismiss: () => setBooks(0) };
 }
 
 const styles = StyleSheet.create({
@@ -110,4 +160,7 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   stats: { marginTop: space.md },
   cta: { alignSelf: 'stretch' },
+  note: { padding: space.lg, gap: space.xs, marginBottom: space.lg },
+  noteLinks: { flexDirection: 'row', gap: space.xl },
+  link: { paddingVertical: space.sm },
 });
